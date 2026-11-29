@@ -17,6 +17,7 @@ import { useGuardedRouter } from '../../utils/useGuardedRouter';
 import { useConnections } from '../../utils/useConnections';
 import { confirmAction } from '../../utils/confirm';
 import ProfileRow, { type RowAction } from '../../components/ProfileRow';
+import { useLanguage } from '../../localization/LanguageContext';
 import {
   auth,
   colors,
@@ -51,6 +52,7 @@ type LikeItem = {
 export default function LikesScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   const [tab, setTab] = useState<Tab>('received');
   const [received, setReceived] = useState<LikeItem[]>([]);
@@ -208,7 +210,7 @@ export default function LikesScreen() {
             color={tab === 'received' ? '#111827' : '#6B7280'}
           />
           <Text style={[styles.tabText, tab === 'received' && styles.tabTextActive]}>
-            {received.length} Received
+            {received.length} {t('likes.received')}
           </Text>
         </TouchableOpacity>
 
@@ -223,7 +225,7 @@ export default function LikesScreen() {
             color={tab === 'sent' ? auth.crimson : '#6B7280'}
           />
           <Text style={[styles.tabText, tab === 'sent' && styles.tabTextActive]}>
-            {sent.length} Sent
+            {sent.length} {t('likes.sent')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -233,7 +235,7 @@ export default function LikesScreen() {
         <Ionicons name="search" size={18} color="#9CA3AF" />
         <TextInput
           style={styles.search}
-          placeholder="Search by name or ID"
+          placeholder={t('likes.searchPlaceholder')}
           placeholderTextColor="#9CA3AF"
           value={query}
           onChangeText={setQuery}
@@ -254,7 +256,10 @@ export default function LikesScreen() {
           onPress={() => setSort((s) => (s === 'recent' ? 'name' : 'recent'))}
         >
           <Text style={styles.sortLabel}>
-            Sort by <Text style={styles.sortValue}>{sort === 'recent' ? 'Recent' : 'Name'}</Text>
+            {t('likes.sortBy')}{' '}
+            <Text style={styles.sortValue}>
+              {sort === 'recent' ? t('likes.recent') : t('likes.name')}
+            </Text>
           </Text>
           <Ionicons name="chevron-down" size={15} color="#111827" style={styles.sortChevron} />
         </TouchableOpacity>
@@ -289,7 +294,7 @@ export default function LikesScreen() {
               online={!!(item.profile as any)?.isOnline}
               action={actionFor(item)}
               onDismiss={dismissFor(item)}
-              dismissLabel={tab === 'received' ? 'Decline' : 'Withdraw'}
+              dismissLabel={tab === 'received' ? t('likes.decline') : t('likes.withdraw')}
               onPress={() => {
                 const id = profileId(item.profile);
                 if (id != null) router.push(`/profile-detail/${id}`);
@@ -301,24 +306,24 @@ export default function LikesScreen() {
               <Ionicons name="heart-outline" size={48} color={colors.textFaint} />
               <Text style={styles.emptyTitle}>
                 {query
-                  ? 'No matches'
+                  ? t('search.noMatchingTitle')
                   : tab === 'received'
-                    ? 'No interests yet'
-                    : 'No requests sent'}
+                    ? t('likes.noInterestsReceived')
+                    : t('likes.noInterestsSent')}
               </Text>
               <Text style={styles.emptyText}>
                 {query
-                  ? `Nothing loaded matches “${query}”`
+                  ? t('search.noMatchingDesc')
                   : tab === 'received'
-                    ? 'When someone connects with you, they’ll appear here'
-                    : 'Profiles you connect with will appear here'}
+                    ? t('likes.noInterestsReceivedDesc')
+                    : t('likes.noInterestsSentDesc')}
               </Text>
               {!query && (
                 <TouchableOpacity
                   style={styles.browseBtn}
                   onPress={() => router.push('/all-profiles')}
                 >
-                  <Text style={styles.browseText}>Browse profiles</Text>
+                  <Text style={styles.browseText}>{t('likes.browseProfiles')}</Text>
                 </TouchableOpacity>
               )}
             </View>

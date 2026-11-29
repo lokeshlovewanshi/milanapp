@@ -6,6 +6,7 @@ import WebShell from '../components/WebShell';
 import UpdateGate from '../components/UpdateGate';
 import { onNotificationTapped } from '../utils/notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LanguageProvider } from '../localization/LanguageContext';
 
 export default function RootLayout() {
   const router = useRouter();
@@ -38,7 +39,8 @@ export default function RootLayout() {
         <UpdateGate />
         {/* Caps the app to a readable column in a desktop browser. A no-op on
             native, so the phone builds are untouched. */}
-        <WebShell>
+        <LanguageProvider>
+          <WebShell>
         <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="login" />
@@ -61,6 +63,7 @@ export default function RootLayout() {
           <Stack.Screen name="manage-photos" />
         </Stack>
         </WebShell>
+        </LanguageProvider>
       </GestureHandlerRootView>
     </SafeAreaProvider>
   );

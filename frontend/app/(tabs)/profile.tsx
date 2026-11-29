@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { profileAPI, likeAPI } from '../../utils/api';
 import { useGuardedRouter } from '../../utils/useGuardedRouter';
 import AppDrawer, { defaultDrawerItems } from '../../components/AppDrawer';
+import { useLanguage } from '../../localization/LanguageContext';
 import EnhanceProfileCard from '../../components/EnhanceProfileCard';
 import CompletionRing from '../../components/CompletionRing';
 import DetailCard from '../../components/DetailCard';
@@ -45,6 +46,7 @@ const HEADER_H = photoHeight(width);
 export default function ProfileScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t, isHindi } = useLanguage();
   // Profiles store codes ("VEG"); the cards show labels ("Vegetarian").
   const { label } = useReference();
 
@@ -200,54 +202,54 @@ export default function ProfileScreen() {
         {/* Membership-plan button intentionally hidden until plans are re-enabled. */}
 
         <DetailCard
-          title="Basic Details"
-          subtitle="Brief outline of personal information"
+          title={t('profile.basicDetails')}
+          subtitle="Brief outline of personal information / सामान्य व्यक्तिगत विवरण"
           onEdit={() => openSection('basic')}
           rows={rowsFor('basic', user, label)}
         />
 
         {/* The fields that used to crowd Basic Details */}
         <DetailCard
-          title="Other Details"
-          subtitle="Helps families shortlist you"
+          title={t('profile.lifestyle')}
+          subtitle="Helps families shortlist you / जीवनशैली और शारीरिक विवरण"
           onEdit={() => openSection('other')}
           rows={rowsFor('other', user, label)}
         />
 
         <DetailCard
-          title="About Me"
-          subtitle="Describe yourself in a few words"
+          title={t('profile.aboutMe')}
+          subtitle="Describe yourself in a few words / अपने बारे में संक्षेप में बताएं"
           body={user.aboutMyself}
           onEdit={() => openSection('about')}
           emptyHint="Profiles with a short intro get noticeably more responses"
         />
 
         <DetailCard
-          title="Education & Career"
-          subtitle="What you studied and what you do"
-          onEdit={() => openSection('education')}
-          rows={rowsFor('education', user, label)}
-        />
-
-        <DetailCard
-          title="Religion & Astro"
-          subtitle="Details families often look for"
-          onEdit={() => openSection('religion')}
-          rows={rowsFor('religion', user, label)}
-        />
-
-        <DetailCard
-          title="Family"
-          subtitle="Your family background"
+          title={t('profile.familyDetails')}
+          subtitle="Your family background / परिवार और रिश्तेदारों का विवरण"
           onEdit={() => openSection('family')}
           rows={rowsFor('family', user, label)}
         />
 
         <DetailCard
-          title="Contact"
-          subtitle="Only shared with profiles you connect with"
+          title={t('profile.contactDetails')}
+          subtitle="Only shared with profiles you connect with / केवल जुड़े हुए सदस्यों के साथ साझा की जाती है"
           onEdit={() => openSection('contact')}
           rows={rowsFor('contact', user, label)}
+        />
+
+        <DetailCard
+          title={t('profile.religionAstro')}
+          subtitle="Details families often look for / धर्म, गोत्र और कुंडली का विवरण"
+          onEdit={() => openSection('religion')}
+          rows={rowsFor('religion', user, label)}
+        />
+
+        <DetailCard
+          title={t('profile.educationCareer')}
+          subtitle="What you studied and what you do / पढ़ाई और नौकरी/व्यवसाय की जानकारी"
+          onEdit={() => openSection('education')}
+          rows={rowsFor('education', user, label)}
         />
 
         {/* Share Profile Row moved to bottom */}
@@ -267,7 +269,7 @@ export default function ProfileScreen() {
             <Ionicons name="share-social" size={16} color={colors.white} />
           </LinearGradient>
           <View style={styles.shareTextWrap}>
-            <Text style={styles.shareTitle}>Share My Profile / प्रोफ़ाइल शेयर करें</Text>
+            <Text style={styles.shareTitle}>{t('profile.shareProfile')}</Text>
             <Text style={styles.shareSubtitle}>Share your profile &amp; photo with family &amp; matches</Text>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -317,7 +319,7 @@ export default function ProfileScreen() {
         memberId={user?.id}
         avatarUrl={photos?.[0] ?? null}
         gender={user?.gender}
-        items={defaultDrawerItems(router.push)}
+        items={defaultDrawerItems(router.push, t)}
       />
 
     </ScrollView>

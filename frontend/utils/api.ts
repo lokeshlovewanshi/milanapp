@@ -590,6 +590,26 @@ export const ticketAPI = {
    * exactly who needs it.
    */
   contact: () => api.get("/support/contact"),
+
+  /**
+   * Dynamic help and tutorial video guides fetched from backend API.
+   * Allows adding and updating videos from server without releasing new APK builds.
+   */
+  videos: () => api.get<HelpVideo[]>("/support/videos"),
+};
+
+export type HelpVideo = {
+  id: string;
+  title: string;
+  titleHi?: string;
+  description?: string;
+  descriptionHi?: string;
+  videoUrl: string;
+  thumbnailUrl?: string;
+  category?: string;
+  categoryHi?: string;
+  duration?: string;
+  orderIndex?: number;
 };
 
 export const appVersionAPI = {

@@ -13,6 +13,7 @@ import { SECTIONS } from '../components/sectionSchema';
 import { shareKundali } from '../utils/shareProfile';
 import { colors, font, radius, spacing, auth, serif } from '../components/theme';
 import Loader from '../components/Loader';
+import { useLanguage } from '../localization/LanguageContext';
 
 /**
  * The three fields a chart cannot be calculated without, in the order someone
@@ -56,6 +57,7 @@ const listOf = (parts: string[]): string =>
 export default function KundaliScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   const [values, setValues] = useState<Record<string, any>>({});
   const [loading, setLoading] = useState(true);
@@ -169,7 +171,7 @@ export default function KundaliScreen() {
         >
           <Ionicons name="arrow-back" size={20} color={auth.crimson} />
         </TouchableOpacity>
-        <Text style={styles.title}>Kundali</Text>
+        <Text style={styles.title}>{t('kundali.title')}</Text>
         {persisted ? (
           <TouchableOpacity
             style={styles.back}

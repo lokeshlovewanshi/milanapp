@@ -18,6 +18,7 @@ import { useConnections, connectionAction } from '../../utils/useConnections';
 import { confirmAction } from '../../utils/confirm';
 import ProfileRow from '../../components/ProfileRow';
 import Loader from '../../components/Loader';
+import { useLanguage } from '../../localization/LanguageContext';
 import {
   auth,
   colors,
@@ -44,6 +45,7 @@ type SortKey = 'recent' | 'name';
 export default function ShortlistScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
   const [tab, setTab] = useState<Tab>(tabParam === 'connected' ? 'connected' : 'saved');
@@ -158,9 +160,9 @@ export default function ShortlistScreen() {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Shortlist</Text>
+        <Text style={styles.headerTitle}>{t('shortlist.title')}</Text>
         <Text style={styles.headerCount}>
-          {data.length} {data.length === 1 ? 'profile' : 'profiles'}
+          {data.length} {t('search.profilesFound')}
         </Text>
       </View>
 
@@ -177,7 +179,7 @@ export default function ShortlistScreen() {
             color={tab === 'connected' ? '#111827' : '#6B7280'}
           />
           <Text style={[styles.tabText, tab === 'connected' && styles.tabTextActive]}>
-            {connected.length} Connected
+            {connected.length} {t('shortlist.connectedTab')}
           </Text>
         </TouchableOpacity>
 
@@ -192,7 +194,7 @@ export default function ShortlistScreen() {
             color={tab === 'saved' ? auth.crimson : '#6B7280'}
           />
           <Text style={[styles.tabText, tab === 'saved' && styles.tabTextActive]}>
-            {items.length} Shortlisted
+            {items.length} {t('shortlist.savedTab')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -202,7 +204,7 @@ export default function ShortlistScreen() {
         <Ionicons name="search" size={18} color="#9CA3AF" />
         <TextInput
           style={styles.search}
-          placeholder="Search by name or ID"
+          placeholder={t('shortlist.searchPlaceholder')}
           placeholderTextColor="#9CA3AF"
           value={query}
           onChangeText={setQuery}
@@ -223,7 +225,10 @@ export default function ShortlistScreen() {
           onPress={() => setSort((s) => (s === 'recent' ? 'name' : 'recent'))}
         >
           <Text style={styles.sortLabel}>
-            Sort by <Text style={styles.sortValue}>{sort === 'recent' ? 'Recent' : 'Name'}</Text>
+            {t('likes.sortBy')}{' '}
+            <Text style={styles.sortValue}>
+              {sort === 'recent' ? t('likes.recent') : t('likes.name')}
+            </Text>
           </Text>
           <Ionicons name="chevron-down" size={15} color="#111827" style={styles.sortChevron} />
         </TouchableOpacity>
@@ -300,21 +305,25 @@ export default function ShortlistScreen() {
                 color={colors.textFaint}
               />
               <Text style={styles.emptyTitle}>
-                {query ? 'No matches' : tab === 'connected' ? 'No connections yet' : 'Nothing shortlisted yet'}
+                {query
+                  ? t('search.noMatchingTitle')
+                  : tab === 'connected'
+                    ? t('shortlist.noConnectedTitle')
+                    : t('shortlist.noSavedTitle')}
               </Text>
               <Text style={styles.emptyText}>
                 {query
-                  ? `No saved profile matches “${query}”`
+                  ? t('search.noMatchingDesc')
                   : tab === 'connected'
-                    ? 'Profiles you connect with will show up here'
-                    : 'Tap the bookmark on a profile to save it here'}
+                    ? t('shortlist.noConnectedDesc')
+                    : t('shortlist.noSavedDesc')}
               </Text>
               {!query && (
                 <TouchableOpacity
                   style={styles.browseBtn}
                   onPress={() => router.push('/all-profiles')}
                 >
-                  <Text style={styles.browseText}>Browse profiles</Text>
+                  <Text style={styles.browseText}>{t('shortlist.browseProfiles')}</Text>
                 </TouchableOpacity>
               )}
             </View>

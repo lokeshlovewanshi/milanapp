@@ -15,6 +15,7 @@ import { useGuardedRouter } from '../utils/useGuardedRouter';
 import { onNotificationReceived } from '../utils/notifications';
 import { colors, font, spacing, timeAgo } from '../components/theme';
 import Loader from '../components/Loader';
+import { useLanguage } from '../localization/LanguageContext';
 
 const PAGE_SIZE = 20;
 
@@ -79,6 +80,7 @@ function groupByAge(items: Item[]) {
 export default function NotificationsScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   const [items, setItems] = useState<Item[]>([]);
   const [page, setPage] = useState(0);
@@ -141,7 +143,7 @@ export default function NotificationsScreen() {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.title}>What&apos;s New?</Text>
+      <Text style={styles.title}>{t('notifications.title')}</Text>
 
       {loading ? (
         <View style={styles.center}>
@@ -233,9 +235,9 @@ export default function NotificationsScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="notifications-outline" size={48} color={colors.textFaint} />
-              <Text style={styles.emptyTitle}>Nothing yet</Text>
+              <Text style={styles.emptyTitle}>{t('notifications.noNotificationsTitle')}</Text>
               <Text style={styles.emptyText}>
-                Connection requests and updates will appear here
+                {t('notifications.noNotificationsDesc')}
               </Text>
             </View>
           }

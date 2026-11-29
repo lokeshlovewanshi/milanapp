@@ -4,10 +4,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useGuardedRouter } from '../utils/useGuardedRouter';
 import { auth, colors, font, spacing } from '../components/theme';
+import { useLanguage } from '../localization/LanguageContext';
 
 export default function AboutScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top }]}>
@@ -15,7 +17,7 @@ export default function AboutScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12} accessibilityLabel="Go back">
           <Ionicons name="chevron-back" size={27} color={colors.text} />
         </Pressable>
-        <Text style={styles.topTitle}>About Lodha Parinay</Text>
+        <Text style={styles.topTitle}>{t('drawer.aboutApp')}</Text>
         <View style={styles.topSpacer} />
       </View>
 
@@ -30,24 +32,13 @@ export default function AboutScreen() {
           <View pointerEvents="none" style={styles.heroDecoRing} />
           <View pointerEvents="none" style={styles.heroDecoRing2} />
 
-          <View style={styles.badgeOuter}>
-            <LinearGradient
-              colors={['rgba(255, 235, 180, 0.35)', 'rgba(255, 255, 255, 0.12)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.heroIcon}
-            >
-              <Ionicons name="heart" size={28} color="#FFF5F5" />
-            </LinearGradient>
-          </View>
-
           <View style={styles.pill}>
             <Ionicons name="sparkles" size={11} color="#FFDF99" style={{ marginRight: 4 }} />
             <Text style={styles.eyebrow}>लोधा समाज की अभिनव पहल</Text>
             <Ionicons name="sparkles" size={11} color="#FFDF99" style={{ marginLeft: 4 }} />
           </View>
 
-          <Text style={styles.heroTitle}>लोधा परिणय</Text>
+          <Text style={styles.heroTitle}>लोधा परिणय: रिश्तों का अटूट बंधन</Text>
 
           {/* Ornamental Divider */}
           <View style={styles.ornamentRow}>
@@ -122,7 +113,7 @@ const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     borderRadius: 22,
     borderWidth: 1.2,
     borderColor: 'rgba(255, 220, 160, 0.3)',
@@ -188,13 +179,15 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     color: colors.white,
-    fontSize: 30,
+    fontSize: 19,
+    lineHeight: 28,
     fontWeight: '900',
     textAlign: 'center',
-    letterSpacing: 0.5,
+    letterSpacing: 0.1,
     textShadowColor: 'rgba(0, 0, 0, 0.35)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 6,
+    width: '100%',
   },
   ornamentRow: {
     flexDirection: 'row',

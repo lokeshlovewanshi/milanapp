@@ -73,17 +73,38 @@ const ICONS: Record<string, string> = {
 
 /** Fields the card renders with a prefix, because the bare value is ambiguous. */
 const PREFIX: Record<string, string> = {
-  maritalStatus: "Status:",
-  dateOfBirth: "DOB:",
-  gotra: "Gotra",
-  maternalUnclesGotra: "Maternal uncle's gotra",
-  marriedBrothers: "Married brothers:",
-  unmarriedBrothers: "Unmarried brothers:",
-  marriedSisters: "Married sisters:",
-  unmarriedSisters: "Unmarried sisters:",
-  weight: "Weight:",
-  timeOfBirth: "Born at",
-  placeOfBirth: "Born in",
+  // Family details
+  fathersName: "पिता / Father:",
+  fathersOccupation: "पिता का कार्य / Father's Work:",
+  fathersContactNo: "पिता का फोन / Father's Phone:",
+  mothersName: "माता / Mother:",
+  mothersOccupation: "माता का कार्य / Mother's Work:",
+  maternalUnclesName: "मामा का नाम / Mama:",
+  maternalUnclesGotra: "मामा का गोत्र / Mama's Gotra:",
+  marriedBrothers: "शादीशुदा भाई / Married brothers:",
+  unmarriedBrothers: "अविवाहित भाई / Unmarried brothers:",
+  marriedSisters: "शादीशुदा बहनें / Married sisters:",
+  unmarriedSisters: "अविवाहित बहनें / Unmarried sisters:",
+  houseStatus: "मकान / House:",
+  carStatus: "गाड़ी / Car:",
+
+  // Education & occupation
+  education: "डिग्री / Degree:",
+  educationDetails: "कॉलेज / College:",
+  profession: "पेशा / Profession:",
+  employedIn: "कार्य क्षेत्र / Employed in:",
+  organization: "कंपनी / Organisation:",
+  occupationDetails: "पद / Role:",
+  annualIncome: "सालाना पैकेज / Income:",
+  workCity: "कार्य शहर / Work City:",
+
+  // Basic & Astro
+  maritalStatus: "वैवाहिक स्थिति / Status:",
+  dateOfBirth: "जन्म तिथि / DOB:",
+  gotra: "गोत्र / Gotra:",
+  weight: "वज़न / Weight:",
+  timeOfBirth: "जन्म समय / Born at:",
+  placeOfBirth: "जन्म स्थान / Born in:",
 };
 
 const formatDate = (raw: any): string => {

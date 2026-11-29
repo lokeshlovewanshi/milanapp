@@ -38,7 +38,7 @@ const readPhotos = (data: any): string[] =>
  * having and not worth blocking a new member on; they are reachable from the
  * profile screen once the account exists.
  */
-const STEPS = ['basic', 'photos', 'education', 'religion', 'family', 'contact', 'about'] as const;
+const STEPS = ['basic', 'photos', 'family', 'contact', 'religion', 'education', 'about'] as const;
 
 /** Thumbnails share the photo shape, so the grid previews the real crop. */
 const THUMB_W = 104;

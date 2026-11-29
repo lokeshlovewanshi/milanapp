@@ -9,6 +9,8 @@ import { unregisterPush } from '../utils/notifications';
 import { clearLocalSession, resetToSignedOut } from '../utils/session';
 import ConfirmSheet from '../components/ConfirmSheet';
 import { colors, font, spacing } from '../components/theme';
+import { useLanguage } from '../localization/LanguageContext';
+import LanguageSwitcher from '../components/LanguageSwitcher';
 
 type Row = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -39,6 +41,7 @@ const SUPPORT: Row[] = [
  */
 export default function AccountSettingsScreen() {
   const router = useGuardedRouter();
+  const { t } = useLanguage();
   const insets = useSafeAreaInsets();
   const [confirmingLogout, setConfirmingLogout] = useState(false);
 
@@ -121,7 +124,16 @@ export default function AccountSettingsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.title}>Account &amp; Settings</Text>
+        <Text style={styles.title}>{t('settings.accountSettings')}</Text>
+
+        <Text style={styles.sectionLabel}>{t('settings.language')}</Text>
+        <View style={styles.langRow}>
+          <View style={styles.langInfo}>
+            <Ionicons name="globe-outline" size={20} color={colors.text} />
+            <Text style={styles.rowLabel}>{t('settings.language')}</Text>
+          </View>
+          <LanguageSwitcher />
+        </View>
 
         <Text style={styles.sectionLabel}>Manage Account</Text>
         <View style={styles.group}>{manageAccount.map(renderRow)}</View>
@@ -166,6 +178,20 @@ const styles = StyleSheet.create({
     marginTop: spacing.xl,
     marginBottom: spacing.xs,
     fontWeight: '600',
+  },
+  langRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#E4E4E4',
+  },
+  langInfo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    flex: 1,
   },
   group: {},
   row: {

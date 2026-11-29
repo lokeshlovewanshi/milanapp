@@ -85,15 +85,18 @@ export default function Signup() {
 
   return (
     <AuthHero
-      title="Create Account"
+      title="Create Account / नया अकाउंट बनाएं"
       subtitle="Find your perfect match with Lodha Parinay"
       tagline={["Find the one who", "completes your story."]}
       backTo="/login"
     >
       <form className="auth-form" onSubmit={otpSent ? handleVerifyOtp : handleSubmit}>
-        <div id="google-signin-btn" className="google-btn-wrap" />
-
-        <div className="auth-divider">OR</div>
+        {!otpSent && (
+          <>
+            <div id="google-signin-btn" className="google-btn-wrap" />
+            <div className="auth-divider">OR</div>
+          </>
+        )}
 
         {!otpSent ? <div className="auth-fields-stack">
           <label>
@@ -199,7 +202,7 @@ export default function Signup() {
           >
             <Icon name="user" size={16} />
             <span>
-              {loading ? "Sending code..." : "Continue / आगे बढ़ें"}
+              {loading ? "Sending code..." : "Sign Up / नया अकाउंट बनाएं"}
             </span>
           </button>
         </div> : <div className="auth-fields-stack">
@@ -253,7 +256,7 @@ export default function Signup() {
         <p className="auth-switch-text">
           Already have an account?{" "}
           <Link to="/login" state={{ from }}>
-            Log in
+            Login / अकाउंट खोलें
           </Link>
         </p>
 

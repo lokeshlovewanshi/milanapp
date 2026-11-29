@@ -23,6 +23,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import KundaliMatchCard from '../../components/KundaliMatchCard';
 import { rowsFor } from '../../components/sectionRows';
 import Loader from '../../components/Loader';
+import { useLanguage } from '../../localization/LanguageContext';
 import {
   colors,
   font,
@@ -54,6 +55,7 @@ import {
 export default function ProfileDetailScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t, isHindi } = useLanguage();
   const { id } = useLocalSearchParams<{ id: string }>();
 
   // Profiles store codes ("H_66", "VEG"); every row must render the label.
@@ -278,32 +280,20 @@ export default function ProfileDetailScreen() {
           {!isMine && !!id && <KundaliMatchCard profileId={id} name={profileName(profile)} />}
 
           <DetailCard
-            title="Basic Details"
-            subtitle="Brief outline of personal information"
-rows={rowsFor('basic', profile, label)}
+            title={t('profile.basicDetails')}
+            subtitle="Brief outline of personal information / सामान्य व्यक्तिगत विवरण"
+            rows={rowsFor('basic', profile, label)}
           />
 
           <DetailCard
-            title="About Me"
-            subtitle="In their own words"
+            title={t('profile.aboutMe')}
+            subtitle="In their own words / अपने शब्दों में"
             body={profile.aboutMyself}
           />
 
           <DetailCard
-            title="Education & Career"
-            subtitle="What they studied and what they do"
-rows={rowsFor('education', profile, label)}
-          />
-
-          <DetailCard
-            title="Religion & Astro"
-            subtitle="Details families often look for"
-rows={rowsFor('religion', profile, label)}
-          />
-
-          <DetailCard
-            title="Family"
-            subtitle="Their family background"
+            title={t('profile.familyDetails')}
+            subtitle="Their family background / परिवार और रिश्तेदारों का विवरण"
             rows={rowsFor('family', profile, label)}
           />
 
@@ -312,11 +302,11 @@ rows={rowsFor('religion', profile, label)}
               field is actually present in the response. */}
           {contactDetailsVisible ? (
             <DetailCard
-              title="Contact Details"
+              title={t('profile.contactDetails')}
               subtitle={
                 isMine
-                  ? "Your contact details"
-                  : "Shared after your connection was accepted"
+                  ? "Your contact details / आपकी संपर्क जानकारी"
+                  : "Shared after your connection was accepted / संपर्क स्वीकृत होने पर साझा"
               }
               rows={rowsFor('contact', profile, label)}
             />
@@ -324,7 +314,7 @@ rows={rowsFor('religion', profile, label)}
             <View style={styles.locked}>
               <Ionicons name="lock-closed-outline" size={22} color={colors.fieldLabel} />
               <View style={styles.lockedContent}>
-                <Text style={styles.lockedTitle}>Contact Details</Text>
+                <Text style={styles.lockedTitle}>{t('profile.contactDetails')}</Text>
                 <Text style={styles.blurredContact}>••••• •••••   •••••••••••••••</Text>
                 <Text style={styles.lockedText}>
                   Phone number and address are shared after this profile accepts your connection request.
@@ -332,6 +322,18 @@ rows={rowsFor('religion', profile, label)}
               </View>
             </View>
           )}
+
+          <DetailCard
+            title={t('profile.religionAstro')}
+            subtitle="Details families often look for / धर्म, गोत्र और कुंडली का विवरण"
+            rows={rowsFor('religion', profile, label)}
+          />
+
+          <DetailCard
+            title={t('profile.educationCareer')}
+            subtitle="What they studied and what they do / पढ़ाई और काम का विवरण"
+            rows={rowsFor('education', profile, label)}
+          />
 
           <View style={{ height: 100 }} />
         </View>

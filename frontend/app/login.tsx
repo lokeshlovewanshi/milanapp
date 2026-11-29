@@ -4,121 +4,43 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
-  InteractionManager,
 } from "react-native";
 import FormField from "../components/FormField";
 import AuthHero from "../components/AuthHero";
-import { PrimaryButton, GoogleButton, OrRule } from "../components/AuthButtons";
+import { PrimaryButton } from "../components/AuthButtons";
+import OtpInput from "../components/OtpInput";
 import { auth as authTheme } from "../components/theme";
 
 import { useState, useEffect } from "react";
+import { useLocalSearchParams } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { authAPI, profileAPI } from "../utils/api";
+import { authAPI, profileAPI, otpAPI } from "../utils/api";
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useGuardedRouter } from "../utils/useGuardedRouter";
-import { isGoogleConfigured, signInWithGoogle } from "../utils/googleSignIn";
 import { persistSession, destinationFor } from "../utils/afterAuth";
+import { useLanguage } from "../localization/LanguageContext";
 
 export default function LoginScreen() {
   const router = useGuardedRouter();
-  const [email, setEmail] = useState("");
+  const { t } = useLanguage();
+  const params = useLocalSearchParams<{ email?: string; mode?: 'login' | 'signup' }>();
+  const [mode, setMode] = useState<'login' | 'signup'>(params.mode === 'signup' ? 'signup' : 'login');
+  const [email, setEmail] = useState(params.email ?? "");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [otpCode, setOtpCode] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem("user_email")
-      .then((saved) => {
-        if (saved) setEmail(saved);
-      })
-      .catch(() => {});
+    if (!email) {
+      AsyncStorage.getItem("user_email")
+        .then((saved) => {
+          if (saved) setEmail(saved);
+        })
+        .catch(() => {});
+    }
   }, []);
-
-  const onGooglePress = async () => {
-    if (!isGoogleConfigured) {
-      Alert.alert(
-        "Google Sign-In not configured",
-        "Set EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID in .env, then rebuild the app.",
-      );
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const idToken = await signInWithGoogle();
-      if (!idToken) return; // user cancelled
-
-      const res = await authAPI.googleAuth({ idToken });
-      await persistSession(res.data);
-
-      // Returning from Google's native account-picker Activity, Fabric is still
-      // re-mounting this surface - navigating in that frame corrupts the view
-      // tree ("addViewAt: The specified child already has a parent").
-      setLoading(false);
-      InteractionManager.runAfterInteractions(() => {
-        // Same rule as the sign-up screen: an unfinished profile goes to setup
-        // whichever button got you here.
-        router.replace(destinationFor(res.data));
-      });
-      return;
-    } catch (error: any) {
-      console.error("Google Auth Error:", error);
-
-      // 410 Gone means the account was deleted or blocked. Both states can be
-      // restored, but must return to admin review before becoming active.
-      if (error.response?.status === 410) {
-        setLoading(false);
-        Alert.alert(
-          "Account unavailable",
-          "This account was deleted or blocked. Restore it for admin review?",
-          [
-            { text: "Cancel", style: "cancel" },
-            { text: "Restore my account", onPress: () => restoreGoogleAccount() },
-          ]
-        );
-        return;
-      }
-
-      Alert.alert(
-        "Google Login Failed",
-        error.response?.data?.message ||
-          error.response?.data?.detail ||
-          error.message ||
-          "Please try again",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  /**
-   * Re-runs the Google sign-in picker for a fresh token, only once the user
-   * has confirmed they want to restore - the token from the failed attempt
-   * already made a round trip to our server and back, and ID tokens are
-   * short-lived enough that a second verify isn't guaranteed to land within
-   * their window.
-   */
-  const restoreGoogleAccount = async () => {
-    setLoading(true);
-    try {
-      const idToken = await signInWithGoogle();
-      if (!idToken) {
-        setLoading(false);
-        return; // user cancelled the picker
-      }
-      const response = await authAPI.restoreGoogle({ idToken });
-      await persistSession(response.data);
-      setLoading(false);
-      InteractionManager.runAfterInteractions(() => {
-        router.replace(destinationFor(response.data));
-      });
-    } catch (error: any) {
-      Alert.alert(
-        "Could not restore account",
-        error.response?.data?.message || error.response?.data?.detail || "Please try again."
-      );
-      setLoading(false);
-    }
-  };
 
   const handleLogin = async () => {
     const trimmedEmail = email.trim();
@@ -134,24 +56,17 @@ export default function LoginScreen() {
       await persistSession(response.data);
       await AsyncStorage.setItem("user_email", trimmedEmail);
 
-      // Password accounts that have not confirmed their address must finish
-      // OTP verification before they can enter the app. Google login does not
-      // use this path because its identity token already verifies the email.
       let needsEmailVerification = false;
       try {
         const me = await profileAPI.getMe();
         needsEmailVerification = me.data?.emailVerified === false;
       } catch {
-        // Fail closed: a successful password check is not permission to enter
-        // the app until the verification state has been read from the server.
         needsEmailVerification = true;
       }
       router.replace(needsEmailVerification ? "/verify-email" : destinationFor(response.data));
     } catch (error: any) {
       console.error("Login Error:", error);
 
-      // 410 Gone means the password was correct but the account is deleted or
-      // blocked. Restoration sends it back to admin review.
       if (error.response?.status === 410) {
         Alert.alert(
           "Account unavailable",
@@ -175,7 +90,6 @@ export default function LoginScreen() {
     }
   };
 
-  /** Same credentials already typed in - re-checked server-side, not resent blindly. */
   const restoreAccount = async () => {
     setLoading(true);
     try {
@@ -193,95 +107,349 @@ export default function LoginScreen() {
     }
   };
 
+  const handleRegister = async () => {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password || !confirmPassword) {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      Alert.alert('Error', 'Please enter a valid email address');
+      return;
+    }
+    if (password !== confirmPassword) {
+      Alert.alert('Error', 'Passwords do not match');
+      return;
+    }
+    if (password.length < 6) {
+      Alert.alert('Error', 'Password must be at least 6 characters');
+      return;
+    }
+    setLoading(true);
+    try {
+      await otpAPI.request(trimmedEmail, 'SIGNUP');
+      setOtpSent(true);
+    } catch (error: any) {
+      console.error('Caught error in handleRegister:', error);
+      if (error.response?.status === 409) {
+        Alert.alert(
+          'Account Exists',
+          'An account with this email already exists. Please login instead.',
+          [
+            { text: 'Cancel', style: 'cancel' },
+            {
+              text: 'Login',
+              onPress: () => setMode('login'),
+            },
+          ]
+        );
+      } else {
+        const errMsg = error.response?.data?.detail || error.message || 'Please try again';
+        Alert.alert('Registration Failed', errMsg);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const verifySignup = async (code: string) => {
+    if (code.length !== 4 || loading) return;
+    setLoading(true);
+    try {
+      const response = await authAPI.registerAfterOtp({
+        email: email.trim(),
+        password,
+        code,
+      });
+      await persistSession(response.data);
+      router.replace(destinationFor(response.data));
+    } catch (error: any) {
+      Alert.alert(
+        'Verification Failed',
+        error.response?.data?.detail || error.response?.data?.message || 'That code is not correct. Please try again.'
+      );
+      setOtpCode('');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const resendSignupOtp = async () => {
+    setLoading(true);
+    try {
+      await otpAPI.request(email.trim(), 'SIGNUP');
+      Alert.alert('Code Sent', `A new code was sent to ${email.trim()}.`);
+    } catch (error: any) {
+      Alert.alert('Could Not Send Code', error.response?.data?.detail || 'Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (otpSent) {
+    return (
+      <AuthHero
+        title={t('auth.verifyEmail')}
+        subtitle={`${t('auth.verifyEmailSubtitle')} ${email.trim()}`}
+        onBack={() => {
+          setOtpSent(false);
+          setOtpCode('');
+        }}
+      >
+        <Text style={styles.otpLabel}>{t('auth.verificationCode')}</Text>
+        <OtpInput length={4} value={otpCode} onChange={setOtpCode} onComplete={verifySignup} />
+
+        <TouchableOpacity disabled={loading} onPress={resendSignupOtp} style={styles.resend}>
+          <Text style={styles.resendText}>{t('auth.resendCode')}</Text>
+        </TouchableOpacity>
+
+        <PrimaryButton
+          label={loading ? t('auth.verifying') : t('auth.verifyAndCreate')}
+          icon="checkmark-outline"
+          loading={loading}
+          onPress={() => verifySignup(otpCode)}
+        />
+      </AuthHero>
+    );
+  }
+
   return (
     <AuthHero
-      title="Welcome Back"
+      title={mode === 'login' ? t('auth.welcomeBack') : t('auth.createAccount')}
       titleAccessory={<Ionicons name="heart" size={22} color="#B3122E" />}
-      subtitle="Sign in to continue your journey"
+      subtitle={mode === 'login' ? t('auth.signInSubtitle') : t('auth.createSubtitle')}
       onBack={() => router.back()}
     >
-      <FormField
-        testID="login-email-input"
-        label="Email"
-        icon="mail-outline"
-        placeholder="Enter your email address"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        textContentType="emailAddress"
-        returnKeyType="next"
-      />
-
-      <FormField
-        testID="login-password-input"
-        label="Password"
-        icon="lock-closed-outline"
-        placeholder="Enter your password"
-        value={password}
-        onChangeText={setPassword}
-        secure
-        autoComplete="password"
-        textContentType="password"
-        returnKeyType="done"
-        onSubmitEditing={handleLogin}
-      />
-
-      <TouchableOpacity
-        testID="login-forgot-btn"
-        style={styles.forgotWrap}
-        activeOpacity={0.7}
-        onPress={() =>
-          router.push(
-            // Carried across so the reset screen does not ask for an address
-            // that was just typed in the field above it.
-            email.trim() ? `/forgot-password?email=${encodeURIComponent(email.trim())}` : '/forgot-password'
-          )
-        }
-      >
-        <Text style={styles.forgot}>Forgot Password?</Text>
-      </TouchableOpacity>
-
-      {/* Google above the divider and Login below it, as in the comp. Reads as
-          "the quick way, or the usual way" rather than burying the option
-          people increasingly reach for first. */}
-      <GoogleButton testID="login-google-btn" loading={loading} onPress={onGooglePress} />
-
-      <OrRule />
-
-      <PrimaryButton
-        testID="login-submit-btn"
-        label={loading ? "Logging in..." : "Login"}
-        icon="lock-open-outline"
-        loading={loading}
-        onPress={handleLogin}
-      />
-
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>Don&apos;t have an account? </Text>
+      {/* Segmented Mode Selector: Login | Sign Up */}
+      <View style={styles.tabContainer}>
         <TouchableOpacity
-          testID="login-register-link"
-          onPress={() => router.push("/register")}
-          activeOpacity={0.7}
+          testID="auth-mode-login-btn"
+          style={[styles.tabBtn, mode === 'login' && styles.tabBtnActive]}
+          onPress={() => setMode('login')}
+          activeOpacity={0.8}
         >
-          <Text style={styles.footerLink}>Create an Account</Text>
+          <Text style={[styles.tabText, mode === 'login' && styles.tabTextActive]}>
+            {t('auth.login')}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          testID="auth-mode-signup-btn"
+          style={[styles.tabBtn, mode === 'signup' && styles.tabBtnActive]}
+          onPress={() => setMode('signup')}
+          activeOpacity={0.8}
+        >
+          <Text style={[styles.tabText, mode === 'signup' && styles.tabTextActive]}>
+            {t('auth.signUp')}
+          </Text>
         </TouchableOpacity>
       </View>
+
+      {mode === 'login' ? (
+        <>
+          <FormField
+            testID="login-email-input"
+            label={t('auth.email')}
+            icon="mail-outline"
+            placeholder={t('auth.emailPlaceholder')}
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="next"
+          />
+
+          <FormField
+            testID="login-password-input"
+            label={t('auth.password')}
+            icon="lock-closed-outline"
+            placeholder={t('auth.passwordPlaceholder')}
+            value={password}
+            onChangeText={setPassword}
+            secure
+            autoComplete="password"
+            textContentType="password"
+            returnKeyType="done"
+            onSubmitEditing={handleLogin}
+          />
+
+          <TouchableOpacity
+            testID="login-forgot-btn"
+            style={styles.forgotWrap}
+            activeOpacity={0.7}
+            onPress={() =>
+              router.push(
+                email.trim()
+                  ? `/forgot-password?email=${encodeURIComponent(email.trim())}`
+                  : "/forgot-password"
+              )
+            }
+          >
+            <Text style={styles.forgot}>{t('auth.forgotPassword')}</Text>
+          </TouchableOpacity>
+
+          <PrimaryButton
+            testID="login-submit-btn"
+            label={loading ? t('auth.loggingIn') : t('auth.login')}
+            icon="lock-open-outline"
+            loading={loading}
+            onPress={handleLogin}
+          />
+
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>{t('auth.dontHaveAccount')} </Text>
+            <TouchableOpacity
+              testID="login-switch-signup-link"
+              onPress={() => setMode('signup')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.footerLink}>{t('auth.signUp')}</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      ) : (
+        <>
+          <FormField
+            testID="register-email-input"
+            label={t('auth.email')}
+            icon="mail-outline"
+            placeholder={t('auth.emailPlaceholder')}
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="next"
+          />
+
+          <FormField
+            testID="register-password-input"
+            label={t('auth.password')}
+            icon="lock-closed-outline"
+            placeholder={t('auth.passwordPlaceholder')}
+            value={password}
+            onChangeText={setPassword}
+            secure
+            autoComplete="new-password"
+            textContentType="newPassword"
+            returnKeyType="next"
+          />
+
+          <FormField
+            testID="register-confirm-password-input"
+            label={t('auth.confirmPassword')}
+            icon="shield-checkmark-outline"
+            placeholder={t('auth.confirmPasswordPlaceholder')}
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            secure
+            autoComplete="new-password"
+            textContentType="newPassword"
+            returnKeyType="done"
+            onSubmitEditing={handleRegister}
+          />
+
+          <PrimaryButton
+            testID="register-submit-btn"
+            label={loading ? t('auth.sendingCode') : t('auth.signUp')}
+            icon="person-add-outline"
+            loading={loading}
+            onPress={handleRegister}
+          />
+
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>{t('auth.alreadyHaveAccount')} </Text>
+            <TouchableOpacity
+              testID="signup-switch-login-link"
+              onPress={() => setMode('login')}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.footerLink}>{t('auth.login')}</Text>
+            </TouchableOpacity>
+          </View>
+        </>
+      )}
     </AuthHero>
   );
 }
 
 const styles = StyleSheet.create({
-  forgotWrap: { alignSelf: "flex-end", paddingVertical: 2, marginBottom: 12 },
-  forgot: { fontSize: 14, fontWeight: "600", color: authTheme.link },
+  tabContainer: {
+    flexDirection: "row",
+    backgroundColor: "#F5EDED",
+    borderRadius: 12,
+    padding: 4,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: "#EBD8DA",
+  },
+  tabBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 9,
+  },
+  tabBtnActive: {
+    backgroundColor: authTheme.maroon,
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+  },
+  tabText: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#777777",
+  },
+  tabTextActive: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+  forgotWrap: {
+    alignSelf: "flex-end",
+    marginTop: -4,
+    marginBottom: 16,
+  },
+  forgot: {
+    color: authTheme.link,
+    fontSize: 13,
+    fontWeight: "600",
+  },
   footer: {
     flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    flexWrap: "wrap",
-    marginTop: 14,
+    marginTop: 20,
   },
-  footerText: { fontSize: 14, color: authTheme.muted },
-  footerLink: { fontSize: 14, fontWeight: "700", color: authTheme.link },
+  footerText: {
+    color: "#666666",
+    fontSize: 14,
+  },
+  footerLink: {
+    color: authTheme.crimson,
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  otpLabel: {
+    fontSize: 14,
+    color: '#666666',
+    fontWeight: '600',
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  resend: {
+    alignItems: 'center',
+    marginVertical: 14,
+  },
+  resendText: {
+    fontSize: 14,
+    color: authTheme.link,
+    fontWeight: '700',
+  },
 });

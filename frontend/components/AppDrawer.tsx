@@ -14,7 +14,9 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, font, spacing } from './theme';
 import AvatarFallback from './AvatarFallback';
-import { downloadBiodata } from '../utils/biodata';
+import { downloadBiodata } from '../utils/biodata';
+import { useLanguage } from '../localization/LanguageContext';
+import LanguageSwitcher from './LanguageSwitcher';
 
 /**
  * The account menu that slides in from the left.
@@ -57,7 +59,8 @@ export default function AppDrawer({
   gender,
   items,
 }: Props) {
-  const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const slide = useRef(new Animated.Value(-WIDTH)).current;
   const fade = useRef(new Animated.Value(0)).current;
 
@@ -228,23 +231,27 @@ async function generateBiodata(): Promise<void> {
   }
 }
 
-export function defaultDrawerItems(push: (href: string) => void): DrawerItem[] {
+export function defaultDrawerItems(
+  push: (href: string) => void,
+  t?: (key: string, fallback?: string) => string
+): DrawerItem[] {
+  const tr = (k: string, fallback: string) => (t ? t(k, fallback) : fallback);
   return [
-    { icon: 'images-outline', label: 'Photos', onPress: () => push('/manage-photos') },
+    { icon: 'images-outline', label: tr('drawer.photos', 'Photos'), onPress: () => push('/manage-photos') },
     // The guided flow, not the single Basic details sheet - from the drawer
     // "Edit Profile" means the whole profile, and it should step through
     // every section (photos, education, religion, ...) the way the first-run
     // setup does, not stop after the first one.
-    { icon: 'create-outline', label: 'Edit Profile', onPress: () => push('/profile-setup') },
-    { icon: 'people-outline', label: 'Switch or Add Account / अकाउंट बदलें या जोड़ें', onPress: () => push('/add-user') },
-    { icon: 'sparkles-outline', label: 'Generate Kundali', onPress: () => push('/kundali') },
+    { icon: 'create-outline', label: tr('drawer.editProfile', 'Edit Profile'), onPress: () => push('/profile-setup') },
+    { icon: 'people-outline', label: tr('drawer.switchAddAccount', 'Switch or Add Account'), onPress: () => push('/add-user') },
+    { icon: 'sparkles-outline', label: tr('drawer.generateKundali', 'Generate Kundali'), onPress: () => push('/kundali') },
     // Sits next to Generate Kundali because it is the same kind of thing -
     // something the app produces for you - and because the sheet it builds
     // includes that very chart.
-    { icon: 'document-text-outline', label: 'Generate Biodata', onPress: generateBiodata },
+    { icon: 'document-text-outline', label: tr('drawer.generateBiodata', 'Generate Biodata'), onPress: generateBiodata },
     // Membership-plan entry intentionally hidden until plans are re-enabled.
-    { icon: 'settings-outline', label: 'Account & Settings', onPress: () => push('/account-settings') },
-    { icon: 'information-circle-outline', label: 'About Lodha Parinay', onPress: () => push('/about') },
-    { icon: 'headset-outline', label: 'Help & Support', onPress: () => push('/help-support') },
+    { icon: 'settings-outline', label: tr('drawer.accountSettings', 'Account & Settings'), onPress: () => push('/account-settings') },
+    { icon: 'information-circle-outline', label: tr('drawer.aboutApp', 'About Lodha Parinay'), onPress: () => push('/about') },
+    { icon: 'headset-outline', label: tr('drawer.helpSupport', 'Help & Support'), onPress: () => push('/help-support') },
   ];
 }

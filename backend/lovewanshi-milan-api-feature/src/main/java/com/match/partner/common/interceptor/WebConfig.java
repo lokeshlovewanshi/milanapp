@@ -35,13 +35,15 @@ public class WebConfig implements WebMvcConfigurer {
                         "/api/v1/billing/plans",
                         // Checked at launch, before sign-in exists.
                         "/api/v1/app/**",
-                        // The support phone number and email. Whoever cannot
+                        // The support phone number, email, and help videos. Whoever cannot
                         // sign in is precisely who needs to reach support, so
                         // this one route cannot be behind a token. Note it is
                         // the exact path, not /support/** - the ticket
                         // endpoints beside it are per-member and must stay
                         // authenticated.
                         "/api/v1/support/contact",
+                        "/api/v1/support/videos",
+                        "/api/v1/support/videos/**",
                         // Its own token scheme (admin_user, not user_profile) -
                         // guarded by AdminJwtInterceptor below instead.
                         "/api/v1/admin/**",

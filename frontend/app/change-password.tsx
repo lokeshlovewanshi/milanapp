@@ -9,6 +9,7 @@ import FormScroll from '../components/FormScroll';
 import FormField from '../components/FormField';
 import { auth, colors, font, radius, spacing } from '../components/theme';
 import Loader from '../components/Loader';
+import { useLanguage } from '../localization/LanguageContext';
 
 /**
  * Create or change your password.
@@ -25,6 +26,7 @@ import Loader from '../components/Loader';
 export default function ChangePasswordScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   const [passwordSet, setPasswordSet] = useState<boolean | null>(null);
   const [current, setCurrent] = useState('');
@@ -106,7 +108,7 @@ export default function ChangePasswordScreen() {
         </View>
       ) : (
       <FormScroll contentContainerStyle={styles.body}>
-        <Text style={styles.title}>{creating ? 'Create Password' : 'Change Password'}</Text>
+        <Text style={styles.title}>{creating ? 'Create Password' : t('settings.changePassword')}</Text>
         <Text style={styles.subtitle}>
           {creating
             ? 'You signed in with Google, so this account has no password yet. Adding one lets you sign in either way.'
@@ -173,7 +175,7 @@ export default function ChangePasswordScreen() {
                 <ActivityIndicator color={colors.white} size="small" />
               ) : (
                 <Text style={styles.buttonText}>
-                  {creating ? 'Create Password' : 'Update Password'}
+                  {t('common.save')}
                 </Text>
               )}
             </Pressable>

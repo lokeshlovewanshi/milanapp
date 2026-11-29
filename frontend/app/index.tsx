@@ -4,13 +4,14 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AuthHero from '../components/AuthHero';
-import { PrimaryButton, SecondaryButton, GoogleButton, OrRule } from '../components/AuthButtons';
+import { PrimaryButton, GoogleButton, OrRule } from '../components/AuthButtons';
 import { useGuardedRouter } from '../utils/useGuardedRouter';
 import { authAPI, profileAPI } from '../utils/api';
 import { isGoogleConfigured, signInWithGoogle } from '../utils/googleSignIn';
 import { persistSession, destinationFor } from '../utils/afterAuth';
 import { auth as authTheme } from '../components/theme';
 import Loader from '../components/Loader';
+import { useLanguage } from '../localization/LanguageContext';
 
 /**
  * The screen the app opens on: sign in, sign up, or continue with Google.
@@ -24,6 +25,7 @@ import Loader from '../components/Loader';
  */
 export default function WelcomeScreen() {
   const router = useGuardedRouter();
+  const { t } = useLanguage();
 
   // null while the token is being read. Rendering the buttons first and then
   // redirecting makes a signed-in member watch the sign-in screen flash past
@@ -106,12 +108,15 @@ export default function WelcomeScreen() {
       return;
     } catch (error: any) {
       console.error('Google Auth Error:', error);
+      const isExpoGoError = error?.message?.includes('Expo Go') || error?.name === 'GoogleSignInUnavailableError';
       Alert.alert(
-        'Google Sign-In Failed',
-        error.response?.data?.message ||
-          error.response?.data?.detail ||
-          error.message ||
-          'Please try again'
+        t('auth.googleSignIn'),
+        isExpoGoError
+          ? t('auth.googleExpoNotice')
+          : (error.response?.data?.message ||
+              error.response?.data?.detail ||
+              error.message ||
+              'Please try again')
       );
     } finally {
       setLoading(false);
@@ -128,46 +133,40 @@ export default function WelcomeScreen() {
 
   return (
     <AuthHero
-      title="Welcome"
+      title={t('auth.welcome')}
       titleLead={<Ionicons name="heart" size={20} color={authTheme.blush} />}
       titleAccessory={<Ionicons name="heart" size={20} color={authTheme.blush} />}
-      subtitle="Sign in or create your profile to get started"
-      tagline={['Find your perfect match', 'with astrology']}
+      subtitle={t('auth.welcomeSubtitle')}
+      tagline={[t('auth.tagline1'), t('auth.tagline2')]}
     >
-      {/* Google first, and only on this screen. This is the one route that
-          finishes here - it signs you in without a second screen - where Login
-          and Signup both only promise another form. On the login and sign-up
-          screens themselves it stays below the fields, because there the form
-          is what you came for. */}
-      <GoogleButton testID="landing-google-btn" loading={loading} onPress={onGooglePress} />
+      {/* 1. Continue with Google at top in dark red color */}
+      <GoogleButton
+        testID="landing-google-btn"
+        label={t('auth.continueWithGoogle')}
+        loading={loading}
+        onPress={onGooglePress}
+        darkRed
+      />
 
       <OrRule />
 
+      {/* 2. Login with Email and Password */}
       <PrimaryButton
         testID="landing-login-btn"
-        label="Login / लॉगिन"
-        icon="person-outline"
+        label={t('auth.loginWithEmail')}
+        icon="mail-outline"
         loading={loading}
         onPress={() => router.push('/login')}
       />
-
-      <View style={styles.gap}>
-        <SecondaryButton
-          testID="landing-signup-btn"
-          label="Signup / प्रोफ़ाइल बनाएँ"
-          icon="person-add-outline"
-          onPress={() => router.push('/register')}
-        />
-      </View>
 
       {/* No destination of its own yet - the privacy policy is still to be
           written, and it is a blocking Play Store item tracked separately. Help
           & Support is where someone with a question about either would actually
           get an answer, so it goes there rather than nowhere. */}
       <View style={styles.legal}>
-        <Text style={styles.legalText}>By continuing, you agree to our</Text>
+        <Text style={styles.legalText}>{t('auth.byContinuing')}</Text>
         <TouchableOpacity onPress={() => router.push('/help-support')} activeOpacity={0.7}>
-          <Text style={styles.legalLink}>Terms &amp; Privacy Policy</Text>
+          <Text style={styles.legalLink}>{t('auth.termsPrivacy')}</Text>
         </TouchableOpacity>
       </View>
     </AuthHero>

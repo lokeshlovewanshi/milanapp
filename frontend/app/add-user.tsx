@@ -485,32 +485,58 @@ export default function AddUserScreen() {
             style={[styles.tabBtn, activeTab === 'create' && styles.tabBtnActive]}
             onPress={() => setActiveTab('create')}
             activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'create' }}
           >
             <Ionicons
-              name="person-add-outline"
-              size={18}
-              color={activeTab === 'create' ? colors.white : colors.text}
-              style={{ marginRight: 6 }}
+              name="person-add"
+              size={16}
+              color={activeTab === 'create' ? colors.white : '#475569'}
+              style={{ marginRight: 8 }}
             />
-            <Text style={[styles.tabBtnText, activeTab === 'create' && styles.tabBtnTextActive]}>
-              Create New / नया बनाएं
-            </Text>
+            <View style={styles.tabTextWrap}>
+              <Text
+                numberOfLines={1}
+                style={[styles.tabTitle, activeTab === 'create' && styles.tabTitleActive]}
+              >
+                Create New
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={[styles.tabSubtitle, activeTab === 'create' && styles.tabSubtitleActive]}
+              >
+                नया बनाएं
+              </Text>
+            </View>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={[styles.tabBtn, activeTab === 'open' && styles.tabBtnActive]}
             onPress={() => setActiveTab('open')}
             activeOpacity={0.8}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'open' }}
           >
             <Ionicons
-              name="log-in-outline"
-              size={18}
-              color={activeTab === 'open' ? colors.white : colors.text}
-              style={{ marginRight: 6 }}
+              name="log-in"
+              size={17}
+              color={activeTab === 'open' ? colors.white : '#475569'}
+              style={{ marginRight: 8 }}
             />
-            <Text style={[styles.tabBtnText, activeTab === 'open' && styles.tabBtnTextActive]}>
-              Open Account / लॉग इन
-            </Text>
+            <View style={styles.tabTextWrap}>
+              <Text
+                numberOfLines={1}
+                style={[styles.tabTitle, activeTab === 'open' && styles.tabTitleActive]}
+              >
+                Open Account
+              </Text>
+              <Text
+                numberOfLines={1}
+                style={[styles.tabSubtitle, activeTab === 'open' && styles.tabSubtitleActive]}
+              >
+                लॉग इन करें
+              </Text>
+            </View>
           </TouchableOpacity>
         </View>
 
@@ -785,39 +811,23 @@ export default function AddUserScreen() {
               />
             </View>
 
-            {/* 3. Education & Profession */}
+            {/* 3. Family Details */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderRow}>
-                <Ionicons name="school" size={20} color={auth.crimson} />
-                <Text style={styles.sectionTitle}>{SECTIONS.education.title}</Text>
+                <Ionicons name="people-circle" size={20} color={auth.crimson} />
+                <Text style={styles.sectionTitle}>{SECTIONS.family.title}</Text>
               </View>
-              <Text style={styles.sectionSubtitle}>{SECTIONS.education.subtitle}</Text>
+              <Text style={styles.sectionSubtitle}>{SECTIONS.family.subtitle}</Text>
 
               <SectionForm
-                spec={SECTIONS.education}
-                values={formValues.education ?? {}}
-                onChange={(k, v) => handleFieldChange('education', k, v)}
+                spec={SECTIONS.family}
+                values={formValues.family ?? {}}
+                onChange={(k, v) => handleFieldChange('family', k, v)}
                 errors={errors}
               />
             </View>
 
-            {/* 4. Religion & Astro */}
-            <View style={styles.sectionCard}>
-              <View style={styles.sectionHeaderRow}>
-                <Ionicons name="planet" size={20} color={auth.crimson} />
-                <Text style={styles.sectionTitle}>{SECTIONS.religion.title}</Text>
-              </View>
-              <Text style={styles.sectionSubtitle}>{SECTIONS.religion.subtitle}</Text>
-
-              <SectionForm
-                spec={SECTIONS.religion}
-                values={formValues.religion ?? {}}
-                onChange={(k, v) => handleFieldChange('religion', k, v)}
-                errors={errors}
-              />
-            </View>
-
-            {/* 5. Contact & Location */}
+            {/* 4. Contact & Location */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderRow}>
                 <Ionicons name="location" size={20} color={auth.crimson} />
@@ -833,18 +843,34 @@ export default function AddUserScreen() {
               />
             </View>
 
-            {/* 6. Family Details */}
+            {/* 5. Religion & Astro */}
             <View style={styles.sectionCard}>
               <View style={styles.sectionHeaderRow}>
-                <Ionicons name="people-circle" size={20} color={auth.crimson} />
-                <Text style={styles.sectionTitle}>{SECTIONS.family.title}</Text>
+                <Ionicons name="planet" size={20} color={auth.crimson} />
+                <Text style={styles.sectionTitle}>{SECTIONS.religion.title}</Text>
               </View>
-              <Text style={styles.sectionSubtitle}>{SECTIONS.family.subtitle}</Text>
+              <Text style={styles.sectionSubtitle}>{SECTIONS.religion.subtitle}</Text>
 
               <SectionForm
-                spec={SECTIONS.family}
-                values={formValues.family ?? {}}
-                onChange={(k, v) => handleFieldChange('family', k, v)}
+                spec={SECTIONS.religion}
+                values={formValues.religion ?? {}}
+                onChange={(k, v) => handleFieldChange('religion', k, v)}
+                errors={errors}
+              />
+            </View>
+
+            {/* 6. Education & Profession */}
+            <View style={styles.sectionCard}>
+              <View style={styles.sectionHeaderRow}>
+                <Ionicons name="school" size={20} color={auth.crimson} />
+                <Text style={styles.sectionTitle}>{SECTIONS.education.title}</Text>
+              </View>
+              <Text style={styles.sectionSubtitle}>{SECTIONS.education.subtitle}</Text>
+
+              <SectionForm
+                spec={SECTIONS.education}
+                values={formValues.education ?? {}}
+                onChange={(k, v) => handleFieldChange('education', k, v)}
                 errors={errors}
               />
             </View>
@@ -978,33 +1004,57 @@ const styles = StyleSheet.create({
   },
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    gap: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    backgroundColor: '#F1F5F9',
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    marginBottom: spacing.xs,
+    padding: 4,
+    borderRadius: 14,
+    gap: 6,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
   },
   tabBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
-    borderRadius: radius.md,
-    backgroundColor: '#F1F5F9',
+    paddingVertical: 9,
+    paddingHorizontal: 8,
+    borderRadius: 10,
+    backgroundColor: 'transparent',
+    minWidth: 0,
   },
   tabBtnActive: {
     backgroundColor: auth.crimson,
+    shadowColor: '#4E0713',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.18,
+    shadowRadius: 4,
+    elevation: 3,
   },
-  tabBtnText: {
+  tabTextWrap: {
+    flexShrink: 1,
+    alignItems: 'flex-start',
+  },
+  tabTitle: {
     fontSize: 13,
-    fontWeight: '600',
-    color: colors.text,
-  },
-  tabBtnTextActive: {
-    color: colors.white,
     fontWeight: '700',
+    color: '#334155',
+    lineHeight: 16,
+  },
+  tabTitleActive: {
+    color: colors.white,
+  },
+  tabSubtitle: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: '#64748B',
+    lineHeight: 14,
+    marginTop: 1,
+  },
+  tabSubtitleActive: {
+    color: '#FFE2A8',
   },
   scrollContent: {
     padding: spacing.lg,

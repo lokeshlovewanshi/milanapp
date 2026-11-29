@@ -12,13 +12,7 @@ export default function HomeBanner() {
   const router = useRouter();
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.92}
-      onPress={() => router.push('/about')}
-      accessibilityRole="button"
-      accessibilityLabel="About Lodha Parinay"
-      style={styles.wrapper}
-    >
+    <View style={styles.wrapper}>
       <LinearGradient
         colors={['#A31B31', '#7F1123', '#4E0713']}
         start={{ x: 0, y: 0 }}
@@ -31,18 +25,6 @@ export default function HomeBanner() {
         <View pointerEvents="none" style={styles.decoRingSmall} />
         <View pointerEvents="none" style={styles.decoRingBottom} />
 
-        {/* Auspicious Emblem */}
-        <View style={styles.badgeOuter}>
-          <LinearGradient
-            colors={['rgba(255, 235, 180, 0.35)', 'rgba(255, 255, 255, 0.12)']}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.badgeInner}
-          >
-            <Ionicons name="heart" size={26} color="#FFF5F5" />
-          </LinearGradient>
-        </View>
-
         {/* Eyebrow Pill */}
         <View style={styles.pill}>
           <Ionicons name="sparkles" size={11} color="#FFDF99" style={{ marginRight: 4 }} />
@@ -51,7 +33,7 @@ export default function HomeBanner() {
         </View>
 
         {/* Royal Title */}
-        <Text style={styles.title}>लोधा परिणय</Text>
+        <Text style={styles.title}>लोधा परिणय: रिश्तों का अटूट बंधन</Text>
 
         {/* Golden Ornamental Rule */}
         <View style={styles.ornamentRow}>
@@ -65,13 +47,32 @@ export default function HomeBanner() {
           समाज के युवक-युवतियों के परिचय एवं वैवाहिक संबंधों हेतु एक डिजिटल प्रकल्प।
         </Text>
 
-        {/* Classy Footer Action Pill */}
-        <View style={styles.actionPill}>
-          <Text style={styles.actionText}>विस्तार से जानें</Text>
-          <Ionicons name="chevron-forward" size={12} color="#FFF2EE" />
+        {/* Action Buttons */}
+        <View style={styles.actionsContainer}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => router.push('/about')}
+            accessibilityRole="button"
+            accessibilityLabel="About Lodha Parinay"
+            style={styles.actionPill}
+          >
+            <Text style={styles.actionText}>विस्तार से जानें</Text>
+            <Ionicons name="chevron-forward" size={12} color="#FFF2EE" />
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            activeOpacity={0.88}
+            onPress={() => router.push('/add-user')}
+            accessibilityRole="button"
+            accessibilityLabel="Add Another Account"
+            style={styles.addAccountBtn}
+          >
+            <Ionicons name="person-add" size={13} color="#4E0713" style={{ marginRight: 6 }} />
+            <Text style={styles.addAccountText}>दूसरा अकाउंट जोड़ें / Add Another Account</Text>
+          </TouchableOpacity>
         </View>
       </LinearGradient>
-    </TouchableOpacity>
+    </View>
   );
 }
 
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
     paddingVertical: spacing.lg + 2,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     borderRadius: 22,
     borderWidth: 1.2,
     borderColor: 'rgba(255, 220, 160, 0.3)',
@@ -139,22 +140,6 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 215, 130, 0.09)',
   },
 
-  /* Auspicious Badge */
-  badgeOuter: {
-    padding: 3,
-    borderRadius: 30,
-    backgroundColor: 'rgba(255, 220, 160, 0.25)',
-    marginBottom: spacing.sm,
-  },
-  badgeInner: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 235, 190, 0.5)',
-  },
 
   /* Eyebrow Pill */
   pill: {
@@ -178,13 +163,15 @@ const styles = StyleSheet.create({
   /* Title */
   title: {
     color: colors.white,
-    fontSize: 29,
+    fontSize: 19,
+    lineHeight: 28,
     fontWeight: '900',
     textAlign: 'center',
-    letterSpacing: 0.5,
+    letterSpacing: 0.1,
     textShadowColor: 'rgba(0, 0, 0, 0.35)',
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 6,
+    width: '100%',
   },
 
   /* Golden Ornament */
@@ -220,14 +207,19 @@ const styles = StyleSheet.create({
     opacity: 0.95,
   },
 
-  /* Action Pill */
+  /* Action Buttons */
+  actionsContainer: {
+    alignItems: 'center',
+    gap: 9,
+    marginTop: spacing.md,
+    width: '100%',
+  },
   actionPill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: spacing.md,
-    paddingHorizontal: 12,
-    paddingVertical: 4.5,
+    paddingHorizontal: 14,
+    paddingVertical: 5,
     borderRadius: 14,
     backgroundColor: 'rgba(255, 255, 255, 0.14)',
     borderWidth: 1,
@@ -237,5 +229,27 @@ const styles = StyleSheet.create({
     color: '#FFF5F2',
     fontSize: 12,
     fontWeight: '700',
+  },
+  addAccountBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFE2A8',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: '#FFF2D0',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.18,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  addAccountText: {
+    color: '#4E0713',
+    fontSize: 12.5,
+    fontWeight: '800',
+    letterSpacing: 0.2,
   },
 });

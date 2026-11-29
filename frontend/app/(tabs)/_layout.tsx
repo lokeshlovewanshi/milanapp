@@ -6,9 +6,11 @@ import { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { profileAPI } from '../../utils/api';
 import AvatarFallback from '../../components/AvatarFallback';
+import { useLanguage } from '../../localization/LanguageContext';
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [avatarGender, setAvatarGender] = useState<string | null>(null);
 
@@ -59,7 +61,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="home"
         options={{
-          title: 'Home',
+          title: t('tabs.home'),
           tabBarIcon: ({ color, size, focused }) => (
             <View style={styles.iconContainer}>
               <Ionicons
@@ -75,7 +77,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="likes"
         options={{
-          title: 'Matches',
+          title: t('tabs.matches'),
           tabBarIcon: ({ color, size, focused }) => (
             <View style={styles.iconContainer}>
               <Ionicons
@@ -91,7 +93,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="shortlist"
         options={{
-          title: 'Shortlisted',
+          title: t('tabs.shortlisted'),
           tabBarIcon: ({ color, size, focused }) => (
             <View style={styles.iconContainer}>
               <Ionicons
@@ -107,7 +109,7 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: t('tabs.profile'),
           tabBarIcon: ({ color, size, focused }) => (
             <View style={styles.iconContainer}>
               {avatarUrl ? (

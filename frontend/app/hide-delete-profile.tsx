@@ -18,6 +18,7 @@ import { clearLocalSession, resetToSignedOut } from '../utils/session';
 import ConfirmSheet from '../components/ConfirmSheet';
 import { colors, font, spacing } from '../components/theme';
 import Loader from '../components/Loader';
+import { useLanguage } from '../localization/LanguageContext';
 
 /**
  * Hiding and deleting, on one screen because members reach for them in the same
@@ -33,6 +34,7 @@ import Loader from '../components/Loader';
 export default function HideDeleteProfileScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   const [hidden, setHidden] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -102,7 +104,7 @@ export default function HideDeleteProfileScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
-        <Text style={styles.title}>Hide / Delete Profile</Text>
+        <Text style={styles.title}>{t('settings.hideDeleteProfile')}</Text>
 
         {loading ? (
           <View style={{ marginTop: spacing.xl }}><Loader size={34} /></View>

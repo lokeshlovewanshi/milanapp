@@ -13,6 +13,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import FormScroll from './FormScroll';
 import { auth, serif } from './theme';
+import LanguageSwitcher from './LanguageSwitcher';
 
 const HERO = require('../assets/images/auth-hero.jpg');
 
@@ -165,6 +166,10 @@ export default function AuthHero({
             )}
           </View>
 
+          <View style={[styles.langSwitcherWrap, { top: insets.top + 8 }]}>
+            <LanguageSwitcher />
+          </View>
+
           {onBack && (
             <TouchableOpacity
               testID="auth-back-btn"
@@ -244,6 +249,12 @@ const styles = StyleSheet.create({
     color: auth.olive,
     textAlign: 'center',
     marginTop: 2,
+  },
+
+  langSwitcherWrap: {
+    position: 'absolute',
+    right: 14,
+    zIndex: 10,
   },
 
   back: {

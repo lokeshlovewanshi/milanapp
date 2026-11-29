@@ -751,98 +751,46 @@ export default function ProfileDetail() {
             </div>
           </div>
 
-          {/* Education & Career Details */}
-          <div className="biodata-section-card">
-            <div className="biodata-section-header">
-              <h3 className="biodata-section-title">
-                <Icon name="education" size={18} color="#8A1538" />
-                Education & Career
-              </h3>
-              <span className="biodata-section-subtitle">
-                Qualifications and occupation
-              </span>
-            </div>
-
-            <div className="biodata-attributes-grid">
-              {renderAttr(
-                "education",
-                "Highest Education",
-                formatEducation(profile.education),
-              )}
-              {renderAttr(
-                "education",
-                "Education Details (College / Stream)",
-                profile.educationDetails,
-              )}
-              {renderAttr(
-                "profession",
-                "Profession",
-                formatProfession(profile.profession),
-              )}
-              {renderAttr(
-                "profession",
-                "Occupation Details",
-                profile.occupationDetails,
-              )}
-              {renderAttr(
-                "profession",
-                "Employed In",
-                formatEmployedIn(profile.employedIn),
-              )}
-              {renderAttr(
-                "profession",
-                "Organization / Company",
-                profile.organization,
-              )}
-              {renderAttr(
-                "cash",
-                "Annual Income",
-                formatAnnualIncome(profile.annualIncome),
-              )}
-              {renderAttr("location", "Work City", profile.workCity)}
-            </div>
-          </div>
-
           {/* Family Background */}
           {isLoggedIn() ? (
             <div className="biodata-section-card">
               <div className="biodata-section-header">
                 <h3 className="biodata-section-title">
                   <Icon name="users" size={18} color="#8A1538" />
-                  Family Details
+                  Family Details / परिवार की जानकारी
                 </h3>
                 <span className="biodata-section-subtitle">
-                  Parents, siblings and maternal relatives
+                  Parents, siblings and maternal relatives / माता-पिता, भाई-बहन और रिश्तेदार
                 </span>
               </div>
 
               <div className="biodata-attributes-grid">
-                {renderAttr("users", "Father's Name", profile.fathersName)}
+                {renderAttr("users", "Father's Name / पिता का नाम", profile.fathersName)}
                 {renderAttr(
                   "profession",
-                  "Father's Occupation",
+                  "Father's Occupation / पिता का कार्य",
                   profile.fathersOccupation,
                 )}
-                {renderAttr("users", "Mother's Name", profile.mothersName)}
+                {renderAttr("users", "Mother's Name / माता का नाम", profile.mothersName)}
                 {renderAttr(
                   "profession",
-                  "Mother's Occupation",
+                  "Mother's Occupation / माता का कार्य",
                   profile.mothersOccupation,
                 )}
                 {renderAttr(
                   "users",
-                  "Married Brothers",
+                  "Married Brothers / शादीशुदा भाई",
                   profile.marriedBrothers,
                 )}
                 {renderAttr(
                   "users",
-                  "Unmarried Brothers",
+                  "Unmarried Brothers / अविवाहित भाई",
                   profile.unmarriedBrothers,
                 )}
-                {renderAttr("users", "Married Sisters", profile.marriedSisters)}
+                {renderAttr("users", "Married Sisters / शादीशुदा बहनें", profile.marriedSisters)}
                 {renderAttr(
                   "users",
-                  "Unmarried Sisters",
+                  "Unmarried Sisters / अविवाहित बहनें",
                   profile.unmarriedSisters,
                 )}
                 {renderAttr(
@@ -852,12 +800,124 @@ export default function ProfileDetail() {
                 )}
                 {renderAttr(
                   "sparkles",
-                  "Maternal Uncle's Gotra",
+                  "Maternal Uncle's Gotra / मामा का गोत्र",
                   profile.maternalUnclesGotra || profile.maternalUnclesAakna,
                 )}
               </div>
             </div>
           ) : null}
+
+          {/* Contact Details (Mutually Connected or My Profile Only) */}
+          {isLoggedIn() && (
+            <div className="biodata-section-card">
+              <div className="biodata-section-header">
+                <h3 className="biodata-section-title">
+                  <Icon name="phone" size={18} color="#8A1538" />
+                  Contact & Residence / संपर्क और निवास
+                </h3>
+                <span className="biodata-section-subtitle">
+                  {isConnected || isMine
+                    ? "Visible because you are connected / संपर्क स्वीकृत होने पर दृश्य"
+                    : "Protected for privacy / गोपनीयता हेतु सुरक्षित"}
+                </span>
+              </div>
+
+              {isConnected || isMine ? (
+                <div className="biodata-attributes-grid">
+                  {renderAttr(
+                    "phone",
+                    "Father's / Guardian Contact / पिता का संपर्क",
+                    profile.fathersContactNo,
+                  )}
+                  {renderAttr("mail", "Email Address / ईमेल", profile.email)}
+                  {renderAttr("location", "Current City / वर्तमान शहर", profile.city)}
+                  {renderAttr("location", "State / राज्य", profile.state)}
+                  {renderAttr(
+                    "location",
+                    "Present Address / वर्तमान पता",
+                    profile.presentAddress,
+                  )}
+                  {renderAttr(
+                    "location",
+                    "Permanent Address / स्थायी पता",
+                    profile.permanentAddress,
+                  )}
+                </div>
+              ) : (
+                <div className="biodata-locked-box">
+                  <Icon name="lock" size={24} color="#8A1538" />
+                  <div>
+                    <strong
+                      style={{
+                        color: "var(--auth-maroon)",
+                        display: "block",
+                        marginBottom: 2,
+                      }}
+                    >
+                      Contact information is private / संपर्क जानकारी सुरक्षित है
+                    </strong>
+                    <span>
+                      Direct phone numbers, email, and home address are revealed
+                      once your proposal / connection request is accepted by{" "}
+                      {profile.name || "the family"}.
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Education & Career Details */}
+          <div className="biodata-section-card">
+            <div className="biodata-section-header">
+              <h3 className="biodata-section-title">
+                <Icon name="education" size={18} color="#8A1538" />
+                Education & Career / शिक्षा और व्यवसाय
+              </h3>
+              <span className="biodata-section-subtitle">
+                Qualifications and occupation / पढ़ाई और काम का विवरण
+              </span>
+            </div>
+
+            <div className="biodata-attributes-grid">
+              {renderAttr(
+                "education",
+                "Highest Education / उच्चतम शिक्षा",
+                formatEducation(profile.education),
+              )}
+              {renderAttr(
+                "education",
+                "Education Details (College / Stream)",
+                profile.educationDetails,
+              )}
+              {renderAttr(
+                "profession",
+                "Profession / पेशा",
+                formatProfession(profile.profession),
+              )}
+              {renderAttr(
+                "profession",
+                "Occupation Details",
+                profile.occupationDetails,
+              )}
+              {renderAttr(
+                "profession",
+                "Employed In / कार्यरत क्षेत्र",
+                formatEmployedIn(profile.employedIn),
+              )}
+              {renderAttr(
+                "profession",
+                "Organization / Company",
+                profile.organization,
+              )}
+              {renderAttr(
+                "cash",
+                "Annual Income / सालाना आय",
+                formatAnnualIncome(profile.annualIncome),
+              )}
+              {renderAttr("location", "Work City / कार्य शहर", profile.workCity)}
+            </div>
+          </div>
 
           {/* Personal Lifestyle & Physical Attributes */}
           <div className="biodata-section-card">
@@ -917,66 +977,6 @@ export default function ProfileDetail() {
               <div className="biodata-quote-box">
                 {profile.partnerPreferences}
               </div>
-            </div>
-          )}
-
-          {/* Contact Details (Mutually Connected or My Profile Only) */}
-          {isLoggedIn() && (
-            <div className="biodata-section-card">
-              <div className="biodata-section-header">
-                <h3 className="biodata-section-title">
-                  <Icon name="phone" size={18} color="#8A1538" />
-                  Contact & Residence
-                </h3>
-                <span className="biodata-section-subtitle">
-                  {isConnected || isMine
-                    ? "Visible because you are connected"
-                    : "Protected for privacy"}
-                </span>
-              </div>
-
-              {isConnected || isMine ? (
-                <div className="biodata-attributes-grid">
-                  {renderAttr(
-                    "phone",
-                    "Father's / Guardian Contact",
-                    profile.fathersContactNo,
-                  )}
-                  {renderAttr("mail", "Email Address", profile.email)}
-                  {renderAttr("location", "Current City", profile.city)}
-                  {renderAttr("location", "State", profile.state)}
-                  {renderAttr(
-                    "location",
-                    "Present Address",
-                    profile.presentAddress,
-                  )}
-                  {renderAttr(
-                    "location",
-                    "Permanent Address",
-                    profile.permanentAddress,
-                  )}
-                </div>
-              ) : (
-                <div className="biodata-locked-box">
-                  <Icon name="lock" size={24} color="#8A1538" />
-                  <div>
-                    <strong
-                      style={{
-                        color: "var(--auth-maroon)",
-                        display: "block",
-                        marginBottom: 2,
-                      }}
-                    >
-                      Contact information is private
-                    </strong>
-                    <span>
-                      Direct phone numbers, email, and home address are revealed
-                      once your proposal / connection request is accepted by{" "}
-                      {profile.name || "the family"}.
-                    </span>
-                  </div>
-                </div>
-              )}
             </div>
           )}
 

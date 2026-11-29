@@ -57,11 +57,13 @@ public class SecurityConfiguration {
                                 // Dropdown data: no user content, needed before
                                 // a profile exists, safe to serve unauthenticated.
                                 "/api/v1/reference/**",
-                                // The support phone number and email. Already
+                                // The support phone number, email, and tutorial videos. Already
                                 // public on the store listing, and someone
                                 // locked out of their account is exactly who
                                 // needs it - so it cannot require a token.
                                 "/api/v1/support/contact",
+                                "/api/v1/support/videos",
+                                "/api/v1/support/videos/**",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html",

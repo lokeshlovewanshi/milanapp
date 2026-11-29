@@ -128,12 +128,12 @@ export default function Login() {
 
           <button type="submit" className="btn-primary" disabled={loading} style={{ marginTop: "0.5rem" }}>
             <Icon name="lock" size={16} />
-            <span>{loading ? "Signing in..." : "Login"}</span>
+            <span>{loading ? "Signing in..." : "Login with Email & Password / ईमेल और पासवर्ड से अकाउंट खोलें"}</span>
           </button>
         </div>
 
         <p className="auth-switch-text">
-          Don't have an account? <Link to="/signup" state={{ from }}>Create an Account</Link>
+          Don't have an account? <Link to="/signup" state={{ from }}>Sign Up / नया अकाउंट बनाएं</Link>
         </p>
 
         <p style={{ textAlign: "center", fontSize: "0.78rem", color: "var(--text-muted)", marginTop: "1rem" }}>

@@ -8,9 +8,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useGuardedRouter } from '../utils/useGuardedRouter';
 import { parseProfileId } from '../components/theme';
+import { useLanguage } from '../localization/LanguageContext';
 
 export default function AdvancedSearchScreen() {
   const router = useGuardedRouter();
+  const { t } = useLanguage();
   const [profileId, setProfileId] = useState('');
   const [ageFrom, setAgeFrom] = useState('');
   const [ageTo, setAgeTo] = useState('');
@@ -121,8 +123,8 @@ export default function AdvancedSearchScreen() {
               </LinearGradient>
             </View>
             <View>
-              <Text style={styles.headerTitle}>Advanced Search</Text>
-              <Text style={styles.headerSubtitle}>Find your perfect match</Text>
+              <Text style={styles.headerTitle}>{t('search.title')}</Text>
+              <Text style={styles.headerSubtitle}>{t('auth.tagline1')}</Text>
             </View>
           </View>
         </View>
@@ -260,7 +262,7 @@ export default function AdvancedSearchScreen() {
               >
                 <Ionicons name="search" size={22} color="#FFFFFF" />
                 <Text style={styles.searchMainButtonText}>
-                  {loading ? 'Searching...' : 'Search Profiles'}
+                  {loading ? t('common.loading') : t('search.title')}
                 </Text>
               </LinearGradient>
             </TouchableOpacity>

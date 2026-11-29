@@ -20,6 +20,7 @@ import { useGuardedRouter } from '../../utils/useGuardedRouter';
 import { useConnections } from '../../utils/useConnections';
 import { registerForPush, onNotificationReceived } from '../../utils/notifications';
 import AppDrawer, { defaultDrawerItems } from '../../components/AppDrawer';
+import { useLanguage } from '../../localization/LanguageContext';
 import CompleteProfileCard from '../../components/CompleteProfileCard';
 import HomeBanner from '../../components/HomeBanner';
 import BrowseProfilesBanner from '../../components/BrowseProfilesBanner';
@@ -50,6 +51,7 @@ const PAGE_SIZE = 10;
 export default function HomeScreen() {
   const router = useGuardedRouter();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [stories, setStories] = useState<Profile[]>([]);
@@ -526,7 +528,7 @@ export default function HomeScreen() {
 
         {/* Suggested for you rail */}
         <HomeRail
-          title="Suggested for you"
+          title={t('home.suggestedForYou')}
           profiles={displaySuggestions}
           variant="filled"
           stateOf={stateOf}
@@ -607,7 +609,7 @@ export default function HomeScreen() {
           {/* Insert Recently visited rail before 2nd card */}
           {index === 1 && visitors.length > 0 && (
             <HomeRail
-              title="Recently visited your profile"
+              title={t('home.recentlyVisited')}
               profiles={visitors}
               variant="outline"
               stateOf={stateOf}
@@ -757,7 +759,7 @@ export default function HomeScreen() {
         memberId={myMemberId}
         avatarUrl={myImage}
         gender={myGender}
-        items={defaultDrawerItems(router.push)}
+        items={defaultDrawerItems(router.push, t)}
       />
     </View>
   );

@@ -7,9 +7,11 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useGuardedRouter } from '../utils/useGuardedRouter';
 import { confirmAction } from '../utils/confirm';
+import { useLanguage } from '../localization/LanguageContext';
 
 export default function RecentVisitorsScreen() {
   const router = useGuardedRouter();
+  const { t } = useLanguage();
   const [visitors, setVisitors] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(0);
@@ -179,7 +181,7 @@ export default function RecentVisitorsScreen() {
               ) : (
                 <>
                   <Ionicons name="person-add-outline" size={14} color="#000" />
-                  <Text style={styles.primaryButtonText}>Connect Now</Text>
+                  <Text style={styles.primaryButtonText}>{t('home.connect')}</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -195,7 +197,7 @@ export default function RecentVisitorsScreen() {
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={24} color="#000" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Recent Visitors</Text>
+        <Text style={styles.headerTitle}>{t('home.recentlyVisited')}</Text>
         <View style={{ width: 40 }}>
             <Text style={{fontSize: 14, color: '#737373', textAlign: 'right'}}>{visitors.length}</Text>
         </View>
@@ -210,7 +212,7 @@ export default function RecentVisitorsScreen() {
         onEndReachedThreshold={0.5}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>{loading ? 'Loading...' : 'No recent visitors'}</Text>
+            <Text style={styles.emptyText}>{loading ? t('common.loading') : t('home.noProfilesTitle')}</Text>
           </View>
         }
       />

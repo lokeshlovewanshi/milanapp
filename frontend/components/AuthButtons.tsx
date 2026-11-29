@@ -50,7 +50,7 @@ export function PrimaryButton({
         {/* One line, shrinking rather than wrapping: a bilingual label is
             about twice the width of either language alone, and a button that
             grows to two lines pushes everything below it down the screen. */}
-        <Text style={styles.primaryText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>
+        <Text style={styles.primaryText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65}>
           {label}
         </Text>
       </LinearGradient>
@@ -105,25 +105,42 @@ export function SecondaryButton({
  * this stays white-on-outline rather than picking up the maroon around it.
  */
 export function GoogleButton({
+  label = 'Continue with Google / गूगल से अकाउंट लॉगिन करें',
   loading,
   onPress,
   testID,
+  darkRed = true,
 }: {
+  label?: string;
   loading?: boolean;
   onPress: () => void;
   testID?: string;
+  darkRed?: boolean;
 }) {
   return (
     <TouchableOpacity
       testID={testID}
-      style={[styles.google, loading && styles.dim]}
+      style={[
+        styles.google,
+        darkRed && styles.googleDarkRed,
+        loading && styles.dim,
+      ]}
       onPress={onPress}
       disabled={loading}
       activeOpacity={0.85}
       accessibilityRole="button"
     >
-      <GoogleG size={19} />
-      <Text style={styles.googleText}>Continue with Google</Text>
+      <View style={darkRed ? styles.googleIconBadge : undefined}>
+        <GoogleG size={19} />
+      </View>
+      <Text
+        style={[styles.googleText, darkRed && styles.googleTextDarkRed]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.65}
+      >
+        {label}
+      </Text>
     </TouchableOpacity>
   );
 }
@@ -175,7 +192,26 @@ const styles = StyleSheet.create({
     borderColor: auth.line,
     paddingVertical: 13,
   },
+  googleDarkRed: {
+    backgroundColor: '#7B1220',
+    borderColor: '#600B17',
+    borderWidth: 1,
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.15,
+    shadowRadius: 2,
+  },
+  googleIconBadge: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 999,
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   googleText: { fontSize: 15, fontWeight: '700', color: '#1A1A1A' },
+  googleTextDarkRed: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
 
   orRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 13 },
   orLine: { flex: 1, height: 1, backgroundColor: auth.line },
