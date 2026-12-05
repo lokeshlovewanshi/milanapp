@@ -230,7 +230,7 @@ export default function NotificationsScreen() {
               <View style={styles.footer}>
                 <Loader size={38} />
               </View>
-            ) : null
+            ) : undefined
           }
           ListEmptyComponent={
             <View style={styles.empty}>

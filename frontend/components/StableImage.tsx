@@ -107,7 +107,7 @@ export default function StableImage({
 const styles = StyleSheet.create({
   frame: { overflow: "hidden", backgroundColor: colors.surface },
   loader: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     alignItems: "center",
     justifyContent: "center",
   },

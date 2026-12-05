@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from 'react';
+import { ComponentRef, memo, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -104,9 +104,9 @@ function RailCard({
   // once that happens, in place of the shortlist bookmark.
   const liked = state === 'SENT' || state === 'CONNECTED';
 
-  const cardRef = useRef<View>(null);
-  const connectRef = useRef<View>(null);
-  const badgeRef = useRef<View>(null);
+  const cardRef = useRef<ComponentRef<typeof View>>(null);
+  const connectRef = useRef<ComponentRef<typeof View>>(null);
+  const badgeRef = useRef<ComponentRef<typeof View>>(null);
   const wasLikedRef = useRef(liked);
 
   const [flying, setFlying] = useState(false);

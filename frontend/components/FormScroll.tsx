@@ -1,4 +1,4 @@
-import React, { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import React, { ComponentRef, forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import {
   Dimensions,
   Keyboard,
@@ -91,7 +91,7 @@ export const useCoveredHeight = (measured: number): number => {
 
 const FormScroll = forwardRef<FormScrollHandle, Props>(
   ({ children, gap = 24, contentContainerStyle, onScroll, onTouchStart, onScrollBeginDrag, ...rest }, ref) => {
-    const scrollRef = useRef<ScrollView>(null);
+    const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
     const offset = useRef(0);
     const userIsDragging = useRef(false);
 

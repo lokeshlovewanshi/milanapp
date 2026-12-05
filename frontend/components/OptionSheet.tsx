@@ -262,14 +262,14 @@ export default function OptionSheet({
                   <Ionicons name="add-circle-outline" size={22} color={auth.crimson} />
                   <Text style={styles.customLabel}>Use “{customValue}”</Text>
                 </TouchableOpacity>
-              ) : null
+              ) : undefined
             }
             ListFooterComponent={
               loadingMore ? (
                 <View style={styles.loadingMore}>
                   <ActivityIndicator size="small" color={auth.crimson} />
                 </View>
-              ) : null
+              ) : undefined
             }
             renderItem={({ item }) => {
               const isOn = selected.includes(item.code);

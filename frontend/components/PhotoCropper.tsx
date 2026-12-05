@@ -117,7 +117,7 @@ export default function PhotoCropper({
     if (visible) reset();
   }, [visible, uri, reset]);
 
-  const distance = (touches: any[]): number => {
+  const distance = (touches: readonly any[]): number => {
     const [a, b] = touches;
     return Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
   };

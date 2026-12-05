@@ -7,7 +7,7 @@ import {
 } from "react-native";
 import FormField from "../components/FormField";
 import AuthHero from "../components/AuthHero";
-import { PrimaryButton } from "../components/AuthButtons";
+import { PrimaryButton, HelpVideosButton } from "../components/AuthButtons";
 import OtpInput from "../components/OtpInput";
 import { auth as authTheme } from "../components/theme";
 
@@ -373,6 +373,14 @@ export default function LoginScreen() {
           </View>
         </>
       )}
+
+      <View style={styles.helpVideosWrap}>
+        <HelpVideosButton
+          testID="login-help-videos-btn"
+          label={t('auth.helpVideos')}
+          onPress={() => router.push('/help-videos')}
+        />
+      </View>
     </AuthHero>
   );
 }
@@ -451,5 +459,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: authTheme.link,
     fontWeight: '700',
+  },
+  helpVideosWrap: {
+    marginTop: 16,
   },
 });

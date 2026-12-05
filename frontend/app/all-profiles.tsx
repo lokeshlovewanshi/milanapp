@@ -380,7 +380,7 @@ export default function AllProfilesScreen() {
                 </View>
               ) : !hasMore && profiles.length > 0 && !query ? (
                 <Text style={styles.endText}>No more profiles</Text>
-              ) : null
+              ) : undefined
             }
             ListEmptyComponent={
               <View style={styles.empty}>

@@ -34,7 +34,7 @@ export function Shimmer({ style, children }: ShimmerProps) {
       {children}
       <Animated.View
         style={[
-          StyleSheet.absoluteFillObject,
+          StyleSheet.absoluteFill,
           {
             transform: [{ translateX }],
           },

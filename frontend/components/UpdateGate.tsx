@@ -56,7 +56,7 @@ export default function UpdateGate() {
   };
 
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={() => !check.forceUpdate && setDismissed(true)}>
+    <Modal visible transparent animationType="fade" onRequestClose={() => { if (!check.forceUpdate) setDismissed(true); }}>
       <View style={styles.backdrop}>
         {!check.forceUpdate && (
           <Pressable style={styles.backdropTouch} onPress={() => setDismissed(true)} />
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.xl,
   },
-  backdropTouch: { ...StyleSheet.absoluteFillObject },
+  backdropTouch: { ...StyleSheet.absoluteFill },
   card: {
     width: '100%',
     maxWidth: 360,

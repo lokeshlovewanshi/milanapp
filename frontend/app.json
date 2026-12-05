@@ -7,7 +7,6 @@
     "icon": "./assets/images/lovewanshi-parinay-icon-v3.png",
     "scheme": "LOVEWANSHImilan",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.lovewanshi.jeevanmilansathi"
@@ -17,7 +16,6 @@
         "foregroundImage": "./assets/images/lovewanshi-parinay-adaptive-icon-v3.png",
         "backgroundColor": "#F8F4E8"
       },
-      "edgeToEdgeEnabled": true,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE"
@@ -59,7 +57,6 @@
         {
           "android": {
             "usesCleartextTraffic": true,
-            "newArchEnabled": false,
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
             "enableBundleCompression": true,

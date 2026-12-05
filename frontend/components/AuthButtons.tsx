@@ -156,6 +156,43 @@ export function OrRule() {
   );
 }
 
+/**
+ * Compact button on welcome/login screens that opens the dedicated Help Videos screen.
+ */
+export function HelpVideosButton({
+  label,
+  onPress,
+  testID = 'help-videos-btn',
+}: {
+  label: string;
+  onPress: () => void;
+  testID?: string;
+}) {
+  return (
+    <TouchableOpacity
+      testID={testID}
+      style={styles.helpVideos}
+      onPress={onPress}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      <View style={styles.helpVideosIcon}>
+        <Ionicons name="play-circle" size={18} color={auth.crimson} />
+      </View>
+      <Text
+        style={styles.helpVideosText}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+      >
+        {label}
+      </Text>
+      <Ionicons name="chevron-forward" size={16} color={auth.crimson} />
+    </TouchableOpacity>
+  );
+}
+
 const styles = StyleSheet.create({
   primary: {
     flexDirection: 'row',
@@ -216,4 +253,27 @@ const styles = StyleSheet.create({
   orRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginVertical: 13 },
   orLine: { flex: 1, height: 1, backgroundColor: auth.line },
   orText: { fontSize: 13, color: '#9AA0A6', fontWeight: '600' },
+
+  helpVideos: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    backgroundColor: '#FFF5F6',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#F3D2D7',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+  },
+  helpVideosIcon: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  helpVideosText: {
+    flexShrink: 1,
+    fontSize: 14,
+    fontWeight: '700',
+    color: auth.crimson,
+  },
 });

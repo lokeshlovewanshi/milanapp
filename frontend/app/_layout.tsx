@@ -56,6 +56,7 @@ export default function RootLayout() {
           <Stack.Screen name="profile-detail/[id]" />
           <Stack.Screen name="account-settings" />
           <Stack.Screen name="help-support" />
+          <Stack.Screen name="help-videos" />
           <Stack.Screen name="support/index" />
           <Stack.Screen name="support/new" />
           <Stack.Screen name="support/[id]" />

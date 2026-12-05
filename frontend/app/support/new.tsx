@@ -10,6 +10,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ticketAPI } from '../../utils/api';
@@ -20,9 +21,12 @@ import { auth, colors, font, radius, spacing, cardShadow } from '../../component
 /** The form behind "Raise a query" on Help & Support. */
 export default function NewTicketScreen() {
   const router = useGuardedRouter();
+  const params = useLocalSearchParams<{ subject?: string }>();
   const insets = useSafeAreaInsets();
 
-  const [subject, setSubject] = useState('');
+  const [subject, setSubject] = useState(
+    typeof params.subject === 'string' ? params.subject : ''
+  );
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
 

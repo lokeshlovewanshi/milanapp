@@ -1,10 +1,10 @@
-import { View, Text, StyleSheet, TouchableOpacity, Alert, InteractionManager } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import AuthHero from '../components/AuthHero';
-import { PrimaryButton, GoogleButton, OrRule } from '../components/AuthButtons';
+import { PrimaryButton, GoogleButton, OrRule, HelpVideosButton } from '../components/AuthButtons';
 import { useGuardedRouter } from '../utils/useGuardedRouter';
 import { authAPI, profileAPI } from '../utils/api';
 import { isGoogleConfigured, signInWithGoogle } from '../utils/googleSignIn';
@@ -95,11 +95,10 @@ export default function WelcomeScreen() {
       const res = await authAPI.googleAuth({ idToken });
       await persistSession(res.data);
 
-      // Returning from Google's native account-picker Activity, Fabric is still
-      // re-mounting this surface - navigating in that frame corrupts the view
-      // tree ("addViewAt: The specified child already has a parent").
+      // Returning from Google's native account-picker Activity, Fabric can still be
+      // re-mounting this surface - defer navigation to the next frame.
       setLoading(false);
-      InteractionManager.runAfterInteractions(() => {
+      requestAnimationFrame(() => {
         // The account decides where to go, not the button that was pressed: an
         // existing member and a brand new one both arrive through this one
         // control, and only one of them needs profile setup.
@@ -158,6 +157,15 @@ export default function WelcomeScreen() {
         loading={loading}
         onPress={() => router.push('/login')}
       />
+
+      {/* 3. Help & Tutorial Videos fetched dynamically from backend API */}
+      <View style={styles.gap}>
+        <HelpVideosButton
+          testID="landing-help-videos-btn"
+          label={t('auth.helpVideos')}
+          onPress={() => router.push('/help-videos')}
+        />
+      </View>
 
       {/* No destination of its own yet - the privacy policy is still to be
           written, and it is a blocking Play Store item tracked separately. Help

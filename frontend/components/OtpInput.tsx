@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { ComponentRef, useRef, useState } from 'react';
 import { View, TextInput, StyleSheet, Pressable } from 'react-native';
 import { auth } from './theme';
 
@@ -28,7 +28,7 @@ export default function OtpInput({
   length?: number;
   autoFocus?: boolean;
 }) {
-  const input = useRef<TextInput>(null);
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
 
   const handle = (raw: string) => {

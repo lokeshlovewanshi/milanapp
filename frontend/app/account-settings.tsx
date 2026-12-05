@@ -23,6 +23,7 @@ const MANAGE_ACCOUNT: Row[] = [
 ];
 
 const SUPPORT: Row[] = [
+  { icon: 'play-circle-outline', label: 'Help & Tutorial Videos', href: '/help-videos' },
   { icon: 'headset-outline', label: 'Help & Support', href: '/help-support' },
 ];
 

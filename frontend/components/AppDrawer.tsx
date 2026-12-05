@@ -170,7 +170,7 @@ export default function AppDrawer({
 
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: 'row' },
-  scrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.45)' },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.45)' },
   panel: {
     height: '100%',
     backgroundColor: colors.white,
@@ -252,6 +252,7 @@ export function defaultDrawerItems(
     // Membership-plan entry intentionally hidden until plans are re-enabled.
     { icon: 'settings-outline', label: tr('drawer.accountSettings', 'Account & Settings'), onPress: () => push('/account-settings') },
     { icon: 'information-circle-outline', label: tr('drawer.aboutApp', 'About Lodha Parinay'), onPress: () => push('/about') },
+    { icon: 'play-circle-outline', label: tr('drawer.helpVideos', 'Help Videos / सहायता वीडियो'), onPress: () => push('/help-videos') },
     { icon: 'headset-outline', label: tr('drawer.helpSupport', 'Help & Support'), onPress: () => push('/help-support') },
   ];
 }
