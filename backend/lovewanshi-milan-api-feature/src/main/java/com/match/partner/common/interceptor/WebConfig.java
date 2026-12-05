@@ -43,7 +43,6 @@ public class WebConfig implements WebMvcConfigurer {
                         // authenticated.
                         "/api/v1/support/contact",
                         "/api/v1/support/videos",
-                        "/api/v1/support/videos/**",
                         // Its own token scheme (admin_user, not user_profile) -
                         // guarded by AdminJwtInterceptor below instead.
                         "/api/v1/admin/**",

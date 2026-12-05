@@ -63,7 +63,6 @@ public class SecurityConfiguration {
                                 // needs it - so it cannot require a token.
                                 "/api/v1/support/contact",
                                 "/api/v1/support/videos",
-                                "/api/v1/support/videos/**",
                                 "/swagger-ui/**",
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html",

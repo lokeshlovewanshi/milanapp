@@ -5,10 +5,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.match.partner.openapi.ticket.model.dto.HelpVideoDTO;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -19,26 +22,34 @@ import java.util.regex.Pattern;
 
 /**
  * Service providing dynamic help and tutorial video links.
- * Backed by a persistent JSON file (help_videos.json) so video titles
- * and links provided by the admin are preserved across restarts,
- * and shown exactly as configured without any hardcoded dummy data.
+ * Loads runtime overrides from an external JSON file when present, and falls back
+ * to classpath:help_videos.json packaged inside the application artifact so newly
+ * deployed builds serve configured videos immediately.
  */
 @Service
 @Slf4j
 public class HelpVideoService {
 
     private static final Pattern YOUTUBE_PATTERN = Pattern.compile(
-            "(?:youtu\\.be\\/|youtube\\.com\\/(?:watch\\?v=|embed\\/|shorts\\/|v\\/))([a-zA-Z0-9_-]{11})"
+            "(?:youtu\\.be\\/|youtube\\.com\\/(?:watch\\?v=|embed\\/|shorts\\/|live\\/|v\\/))([a-zA-Z0-9_-]{11})"
     );
 
     private final List<HelpVideoDTO> videos = new CopyOnWriteArrayList<>();
     private final ObjectMapper objectMapper;
     private final File storageFile;
 
-    public HelpVideoService(ObjectMapper objectMapper) {
+    public HelpVideoService(
+            ObjectMapper objectMapper,
+            @Value("${help.videos.file:help_videos.json}") String storagePath
+    ) {
         this.objectMapper = objectMapper;
-        String userDir = System.getProperty("user.dir", ".");
-        this.storageFile = new File(userDir, "help_videos.json");
+        File configured = new File(storagePath);
+        if (configured.isAbsolute()) {
+            this.storageFile = configured;
+        } else {
+            String userDir = System.getProperty("user.dir", ".");
+            this.storageFile = new File(userDir, storagePath);
+        }
     }
 
     @PostConstruct
@@ -47,25 +58,47 @@ public class HelpVideoService {
     }
 
     private synchronized void loadVideos() {
-        if (!storageFile.exists()) {
-            log.info("No help_videos.json found at {}. Starting with empty video list.", storageFile.getAbsolutePath());
+        if (storageFile.exists()) {
+            try {
+                List<HelpVideoDTO> loaded = objectMapper.readValue(storageFile, new TypeReference<List<HelpVideoDTO>>() {});
+                setLoadedVideos(loaded, storageFile.getAbsolutePath());
+                return;
+            } catch (IOException e) {
+                log.error("Failed to read help videos from {}: {}", storageFile.getAbsolutePath(), e.getMessage());
+            }
+        }
+
+        ClassPathResource resource = new ClassPathResource("help_videos.json");
+        if (!resource.exists()) {
+            log.info("No help_videos.json found on filesystem or classpath. Starting with empty video list.");
             return;
         }
 
-        try {
-            List<HelpVideoDTO> loaded = objectMapper.readValue(storageFile, new TypeReference<List<HelpVideoDTO>>() {});
-            videos.clear();
-            if (loaded != null) {
-                videos.addAll(loaded);
-                log.info("Loaded {} help video(s) from {}", videos.size(), storageFile.getAbsolutePath());
-            }
+        try (InputStream is = resource.getInputStream()) {
+            List<HelpVideoDTO> loaded = objectMapper.readValue(is, new TypeReference<List<HelpVideoDTO>>() {});
+            setLoadedVideos(loaded, "classpath:help_videos.json");
         } catch (IOException e) {
-            log.error("Failed to read help_videos.json from {}: {}", storageFile.getAbsolutePath(), e.getMessage());
+            log.error("Failed to read classpath help_videos.json: {}", e.getMessage());
         }
+    }
+
+    private void setLoadedVideos(List<HelpVideoDTO> loaded, String sourceLabel) {
+        videos.clear();
+        if (loaded != null) {
+            for (HelpVideoDTO vid : loaded) {
+                enrichVideo(vid);
+                videos.add(vid);
+            }
+        }
+        log.info("Loaded {} help video(s) from {}", videos.size(), sourceLabel);
     }
 
     private synchronized void persistVideos() {
         try {
+            File parent = storageFile.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
             objectMapper.writerWithDefaultPrettyPrinter().writeValue(storageFile, new ArrayList<>(videos));
             log.info("Persisted {} help video(s) to {}", videos.size(), storageFile.getAbsolutePath());
         } catch (IOException e) {
@@ -125,13 +158,12 @@ public class HelpVideoService {
             video.setOrderIndex(videos.size() + 1);
         }
 
-        // If no thumbnail provided, check if videoUrl is a YouTube link
         if ((video.getThumbnailUrl() == null || video.getThumbnailUrl().trim().isEmpty())
                 && video.getVideoUrl() != null) {
             Matcher matcher = YOUTUBE_PATTERN.matcher(video.getVideoUrl());
             if (matcher.find()) {
                 String youtubeId = matcher.group(1);
-                video.setThumbnailUrl("https://img.youtube.com/vi/" + youtubeId + "/hqdefault.jpg");
+                video.setThumbnailUrl("https://i.ytimg.com/vi/" + youtubeId + "/hqdefault.jpg");
             }
         }
     }

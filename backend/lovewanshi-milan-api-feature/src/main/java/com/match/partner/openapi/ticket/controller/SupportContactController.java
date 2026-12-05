@@ -4,8 +4,9 @@ import com.match.partner.openapi.ticket.model.dto.HelpVideoDTO;
 import com.match.partner.openapi.ticket.service.HelpVideoService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Map;
@@ -40,29 +41,11 @@ public class SupportContactController {
     }
 
     /**
-     * Public endpoint to fetch tutorial and help video links dynamically.
-     * Members can view guides or request new videos without requiring app updates.
+     * Public read-only endpoint to fetch tutorial and help video links dynamically.
+     * Admin mutations live behind AdminJwtInterceptor under /api/v1/admin/support/videos.
      */
     @GetMapping("/support/videos")
     public List<HelpVideoDTO> getHelpVideos() {
         return helpVideoService.getAllVideos();
-    }
-
-    /**
-     * Add or update a help video link and title dynamically.
-     */
-    @PostMapping("/support/videos")
-    public ResponseEntity<HelpVideoDTO> addOrUpdateVideo(@RequestBody HelpVideoDTO video) {
-        HelpVideoDTO saved = helpVideoService.addOrUpdateVideo(video);
-        return ResponseEntity.ok(saved);
-    }
-
-    /**
-     * Delete a help video link by ID.
-     */
-    @DeleteMapping("/support/videos/{id}")
-    public ResponseEntity<Map<String, Object>> deleteVideo(@PathVariable String id) {
-        boolean removed = helpVideoService.removeVideo(id);
-        return ResponseEntity.ok(Map.of("success", removed, "id", id));
     }
 }
