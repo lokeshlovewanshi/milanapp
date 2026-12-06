@@ -46,7 +46,7 @@ public class UserProfileController {
      * its own renderer, which keeps a layout engine off this instance and
      * renders the Devanagari and the chart SVG correctly. See BiodataService.
      */
-    @GetMapping(value = "/user/biodata", produces = MediaType.TEXT_HTML_VALUE)
+    @GetMapping(value = "/user/biodata", produces = "text/html;charset=UTF-8")
     public String biodata(@RequestAttribute("username") String userName) {
         return biodataService.renderForUser(userName);
     }

@@ -18,4 +18,13 @@ public interface S3ServiceInterface {
     String generatePresignedThumbnailUrl(String fileName);
 
     String generatePresignedUploadUrl(String fileName, String contentType);
+
+    /**
+     * Fetches a photo (preferring its compressed thumbnail) as a base64 data URI
+     * when small enough to embed inline, or {@code null} on failure/oversize so
+     * callers can fall back to a signed URL.
+     */
+    default String fetchPhotoDataUri(String fileName, int maxBytes) {
+        return null;
+    }
 }

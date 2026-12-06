@@ -60,7 +60,7 @@
             "enableMinifyInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true,
             "enableBundleCompression": true,
-            "extraProguardRules": "-dontwarn okhttp3.internal.platform.**\n-dontwarn org.conscrypt.**\n-dontwarn org.bouncycastle.**\n-dontwarn org.openjsse.**\n-dontwarn java.lang.invoke.**\n-dontwarn javax.annotation.**\n-keep class okhttp3.** { *; }\n-keep interface okhttp3.** { *; }\n-dontwarn okio.**\n-keep class okio.** { *; }\n-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod\n-keep class com.lovewanshi.jeevanmilansathi.BuildConfig { *; }\n"
+            "extraProguardRules": "-dontwarn okhttp3.internal.platform.**\n-dontwarn org.conscrypt.**\n-dontwarn org.bouncycastle.**\n-dontwarn org.openjsse.**\n-dontwarn java.lang.invoke.**\n-dontwarn javax.annotation.**\n-keep class okhttp3.** { *; }\n-keep interface okhttp3.** { *; }\n-dontwarn okio.**\n-keep class okio.** { *; }\n-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod\n-keep class com.lovewanshi.jeevanmilansathi.BuildConfig { *; }\n-keep class expo.modules.print.** { *; }\n-keep class expo.modules.sharing.** { *; }\n-keep class android.print.** { *; }\n"
           }
         }
       ],

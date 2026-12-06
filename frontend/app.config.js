@@ -2,6 +2,7 @@ const fs = require("fs");
 const path = require("path");
 const withSideloadApkAbis = require("./plugins/withSideloadApkAbis");
 const withScreenshotBlocked = require("./plugins/withScreenshotBlocked");
+const withExpoPrintFix = require("./plugins/withExpoPrintFix");
 
 /**
  * Dynamic Expo config.
@@ -106,6 +107,7 @@ module.exports = ({ config }) => {
   // window is marked FLAG_SECURE on every build - see the plugin for what that
   // does and does not stop.
   config = withScreenshotBlocked(config);
+  config = withExpoPrintFix(config);
 
   return sideloadApk ? withSideloadApkAbis(config, { abis }) : config;
 };

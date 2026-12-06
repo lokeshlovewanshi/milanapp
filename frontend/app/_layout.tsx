@@ -4,6 +4,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import WebShell from '../components/WebShell';
 import UpdateGate from '../components/UpdateGate';
+import BiodataProgressBanner from '../components/BiodataProgressBanner';
 import { onNotificationTapped } from '../utils/notifications';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LanguageProvider } from '../localization/LanguageContext';
@@ -65,6 +66,7 @@ export default function RootLayout() {
         </Stack>
         </WebShell>
         </LanguageProvider>
+        <BiodataProgressBanner />
       </GestureHandlerRootView>
     </SafeAreaProvider>
   );

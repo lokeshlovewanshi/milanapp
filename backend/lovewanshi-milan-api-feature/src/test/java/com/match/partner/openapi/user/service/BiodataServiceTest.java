@@ -2,6 +2,7 @@ package com.match.partner.openapi.user.service;
 
 import com.match.partner.common.Utils.CommonUtils;
 import com.match.partner.common.service.S3ServiceInterface;
+import com.match.partner.openapi.attachment.model.entity.dao.AttachmentDao;
 import com.match.partner.openapi.attachment.repository.AttachmentRepository;
 import com.match.partner.openapi.reference.model.dao.LookupOption;
 import com.match.partner.openapi.reference.repository.LookupOptionRepository;
@@ -21,6 +22,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -142,5 +144,38 @@ class BiodataServiceTest {
         assertTrue(html.contains("गूगल प्ले स्टोर से"), "HTML should include Hindi Play Store CTA");
         assertTrue(html.contains("https://play.google.com/store/apps/details?id=com.lovewanshi.jeevanmilansathi"),
                 "HTML should include Play Store URL");
+    }
+
+    @Test
+    void embedsInlinePhotoDataUriWhenSmallAndFallsBackToSignedUrlOtherwise() {
+        UserProfile profile = new UserProfile();
+        profile.setId(227);
+        profile.setName("Lokesh Lovewanshi");
+        profile.setEmail("l.lovewanshi1998@gmail.com");
+
+        AttachmentDao photo = new AttachmentDao();
+        photo.setId(119);
+        photo.setUserId(227);
+        photo.setName("portrait.jpg");
+        photo.setIsPrimary(true);
+
+        when(userProfileRepository.findByEmail("l.lovewanshi1998@gmail.com"))
+                .thenReturn(Optional.of(profile));
+        when(kundaliRepository.findById(227)).thenReturn(Optional.empty());
+        when(attachmentRepository.findByUserId(227)).thenReturn(List.of(photo));
+        when(s3Service.fetchPhotoDataUri(anyString(), anyInt()))
+                .thenReturn("data:image/jpeg;base64,/9j/4AAQSkZJRg==");
+
+        String inlineHtml = biodataService.renderForUser("l.lovewanshi1998@gmail.com");
+        assertTrue(inlineHtml.contains("src=\"data:image/jpeg;base64,/9j/4AAQSkZJRg==\""),
+                "HTML should embed inline photo data URI when available");
+
+        when(s3Service.fetchPhotoDataUri(anyString(), anyInt())).thenReturn(null);
+        when(s3Service.generatePresignedUrl("portrait.jpg"))
+                .thenReturn("https://d2g0im6tuohe62.cloudfront.net/portrait.jpg?sig=1");
+
+        String fallbackHtml = biodataService.renderForUser("l.lovewanshi1998@gmail.com");
+        assertTrue(fallbackHtml.contains("https://d2g0im6tuohe62.cloudfront.net/portrait.jpg?sig=1"),
+                "HTML should fall back to signed URL when inline fetch returns null");
     }
 }

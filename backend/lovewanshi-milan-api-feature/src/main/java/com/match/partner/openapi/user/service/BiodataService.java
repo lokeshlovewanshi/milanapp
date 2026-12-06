@@ -153,7 +153,8 @@ public class BiodataService {
 
         sb.append("<div class=\"photo-frame\">");
         if (photo != null) {
-            sb.append("<img class=\"photo\" src=\"").append(esc(photo)).append("\" alt=\"\">");
+            sb.append("<img class=\"photo\" src=\"").append(esc(photo))
+              .append("\" alt=\"\" loading=\"eager\" decoding=\"sync\" onerror=\"this.style.display='none'\">");
         } else {
             sb.append("<div class=\"photo photo-empty\"></div>");
         }
@@ -413,6 +414,15 @@ public class BiodataService {
                 .filter(a -> Boolean.TRUE.equals(a.getIsPrimary()))
                 .findFirst()
                 .orElse(attachments.get(0));
+        if (blank(primary.getName())) {
+            return null;
+        }
+        // Inline small/thumbnail portrait photos so mobile WebView PDF printing never
+        // stalls or fails waiting on external CloudFront network loads from about:blank.
+        String dataUri = s3Service.fetchPhotoDataUri(primary.getName(), 450_000);
+        if (!blank(dataUri)) {
+            return dataUri;
+        }
         return s3Service.generatePresignedUrl(primary.getName());
     }
 

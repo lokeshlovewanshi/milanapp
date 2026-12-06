@@ -4,6 +4,7 @@ import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.model.*;
@@ -16,6 +17,8 @@ import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequ
 
 import java.net.URL;
 import java.time.Duration;
+import java.util.Base64;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -140,6 +143,39 @@ public class S3ServiceImpl implements S3ServiceInterface {
         String thumbKey = THUMB_PREFIX + fileName;
         boolean hasThumb = thumbnailExists.computeIfAbsent(thumbKey, this::objectExists);
         return generatePresignedUrl(hasThumb ? thumbKey : fileName);
+    }
+
+    @Override
+    public String fetchPhotoDataUri(String fileName, int maxBytes) {
+        if (fileName == null || fileName.isBlank() || maxBytes <= 0) {
+            return null;
+        }
+        String thumbKey = THUMB_PREFIX + fileName;
+        boolean hasThumb = thumbnailExists.computeIfAbsent(thumbKey, this::objectExists);
+        String targetKey = hasThumb ? thumbKey : fileName;
+        try {
+            ResponseBytes<GetObjectResponse> obj = s3Client.getObjectAsBytes(
+                    GetObjectRequest.builder().bucket(bucketName).key(targetKey).build()
+            );
+            byte[] bytes = obj.asByteArray();
+            if (bytes == null || bytes.length == 0 || bytes.length > maxBytes) {
+                return null;
+            }
+            String contentType = obj.response().contentType();
+            if (contentType == null || !contentType.toLowerCase(Locale.ROOT).startsWith("image/")) {
+                String lower = targetKey.toLowerCase(Locale.ROOT);
+                if (lower.endsWith(".png")) {
+                    contentType = "image/png";
+                } else if (lower.endsWith(".webp")) {
+                    contentType = "image/webp";
+                } else {
+                    contentType = "image/jpeg";
+                }
+            }
+            return "data:" + contentType + ";base64," + Base64.getEncoder().encodeToString(bytes);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private boolean objectExists(String key) {

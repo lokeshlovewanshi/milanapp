@@ -1,23 +1,25 @@
 import { View, Text, StyleSheet, Pressable, ActivityIndicator, Alert } from 'react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useGuardedRouter } from '../utils/useGuardedRouter';
-import { downloadBiodata } from '../utils/biodata';
+import { downloadBiodata, isBiodataBusy, subscribeBiodataBusy } from '../utils/biodata';
 import { colors, radius, spacing, auth } from './theme';
 
 export default function EnhanceProfileCard() {
   const router = useGuardedRouter();
-  const [biodataBusy, setBiodataBusy] = useState(false);
+  const [biodataBusy, setBiodataBusy] = useState(isBiodataBusy);
+
+  useEffect(() => {
+    setBiodataBusy(isBiodataBusy());
+    return subscribeBiodataBusy(setBiodataBusy);
+  }, []);
 
   const onBiodata = async () => {
-    setBiodataBusy(true);
     try {
       await downloadBiodata();
     } catch (error: any) {
       Alert.alert('Biodata', error?.message || 'Could not build your biodata');
-    } finally {
-      setBiodataBusy(false);
     }
   };
 
