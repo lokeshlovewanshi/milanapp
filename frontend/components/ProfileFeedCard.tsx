@@ -1,4 +1,4 @@
-﻿import { memo, useState, useRef } from 'react';
+﻿import { memo, useEffect, useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -104,6 +104,16 @@ function ProfileFeedCard({
   const heartScale = useRef(new Animated.Value(0)).current;
   const heartOpacity = useRef(new Animated.Value(0)).current;
   const lastTapRef = useRef<number>(0);
+  const tapTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (tapTimerRef.current) {
+        clearTimeout(tapTimerRef.current);
+        tapTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const counts = getDeterministicCounts(id);
 
@@ -139,14 +149,28 @@ function ProfileFeedCard({
 
   const handlePhotoPress = () => {
     const now = Date.now();
-    const DOUBLE_TAP_DELAY = 300;
+    const DOUBLE_TAP_DELAY = 250;
     if (now - lastTapRef.current < DOUBLE_TAP_DELAY) {
+      if (tapTimerRef.current) {
+        clearTimeout(tapTimerRef.current);
+        tapTimerRef.current = null;
+      }
+      lastTapRef.current = 0;
       triggerHeartAnimation();
       if (!connected && id != null) {
         onConnect(id);
       }
+      return;
     }
     lastTapRef.current = now;
+    if (tapTimerRef.current) {
+      clearTimeout(tapTimerRef.current);
+    }
+    tapTimerRef.current = setTimeout(() => {
+      tapTimerRef.current = null;
+      lastTapRef.current = 0;
+      open();
+    }, DOUBLE_TAP_DELAY);
   };
 
   const handleShare = async () => {
@@ -222,6 +246,7 @@ function ProfileFeedCard({
           <ScrollView
             horizontal
             pagingEnabled
+            scrollEnabled={photos.length > 1}
             showsHorizontalScrollIndicator={false}
             onScroll={handleScroll}
             scrollEventThrottle={16}
