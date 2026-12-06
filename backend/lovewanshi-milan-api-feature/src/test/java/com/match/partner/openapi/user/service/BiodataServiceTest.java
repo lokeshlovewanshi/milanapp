@@ -121,4 +121,26 @@ class BiodataServiceTest {
         assertTrue(html.contains("5&#39; 3&quot; (160 cm)") || html.contains("5' 3\" (160 cm)"),
                 "HTML should mathematically format H_63 to 5' 3\" (160 cm)");
     }
+
+    @Test
+    void rendersBilingualAppAndPlayStoreDownloadFooter() {
+        UserProfile profile = new UserProfile();
+        profile.setId(103);
+        profile.setName("Lokesh Lodha");
+        profile.setEmail("lokesh@example.com");
+
+        when(userProfileRepository.findByEmail("lokesh@example.com"))
+                .thenReturn(Optional.of(profile));
+        when(kundaliRepository.findById(103)).thenReturn(Optional.empty());
+        when(attachmentRepository.findByUserId(103)).thenReturn(Collections.emptyList());
+
+        String html = biodataService.renderForUser("lokesh@example.com");
+
+        assertTrue(html.contains("Lodha Parinay App"), "HTML should include English app name");
+        assertTrue(html.contains("Download App from Google Play Store"), "HTML should include English Play Store CTA");
+        assertTrue(html.contains("लोधा परिणय ऐप"), "HTML should include Hindi app name");
+        assertTrue(html.contains("गूगल प्ले स्टोर से"), "HTML should include Hindi Play Store CTA");
+        assertTrue(html.contains("https://play.google.com/store/apps/details?id=com.lovewanshi.jeevanmilansathi"),
+                "HTML should include Play Store URL");
+    }
 }

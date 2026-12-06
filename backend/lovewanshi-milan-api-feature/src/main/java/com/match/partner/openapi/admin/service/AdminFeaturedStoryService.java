@@ -23,13 +23,24 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /** The "Top Stories" rail: which profiles, and in what order. */
 @Service
 @RequiredArgsConstructor
 public class AdminFeaturedStoryService {
+
+    public static final int MIN_TOP_STORIES = 12;
 
     private final FeaturedStoryRepository featuredStoryRepository;
     private final UserProfileRepository userProfileRepository;
@@ -55,6 +66,92 @@ public class AdminFeaturedStoryService {
         return getActiveStoriesData().stream()
                 .map(this::toDtoWithFreshImage)
                 .toList();
+    }
+
+    /**
+     * Member-facing Top Stories list: places active curated stories first, then
+     * fills up to {@code minStories} with eligible verified profiles (prioritizing
+     * profiles with photos, rotated daily in IST) so the rail never shows just 1 card.
+     */
+    public List<FeaturedStoryDTO> listTopStories(String viewerEmail, int minStories) {
+        int target = Math.max(MIN_TOP_STORIES, minStories);
+        Integer viewerId = (viewerEmail == null || viewerEmail.isBlank())
+                ? -1
+                : userProfileRepository.findByEmail(viewerEmail)
+                        .map(UserProfile::getId)
+                        .orElse(-1);
+
+        List<FeaturedStoryDTO> results = new ArrayList<>();
+        Set<Integer> seenIds = new HashSet<>();
+
+        for (FeaturedStoryDTO featured : listActive()) {
+            Integer uid = featured.getUserProfileId();
+            if (uid != null && !uid.equals(viewerId) && seenIds.add(uid)) {
+                results.add(featured);
+            }
+        }
+
+        if (results.size() >= target) {
+            return results;
+        }
+
+        List<Integer> candidates = userProfileRepository.findStoryCandidateIds(viewerId, null);
+        if (candidates == null || candidates.isEmpty()) {
+            return results;
+        }
+
+        int total = candidates.size();
+        int remaining = target - results.size();
+        long day = LocalDate.now(ZoneId.of("Asia/Kolkata")).toEpochDay();
+        int offset = (int) Math.floorMod(day * (long) target, (long) total);
+
+        List<Integer> orderedIds = new ArrayList<>(total);
+        for (int i = 0; i < total; i++) {
+            Integer cid = candidates.get((offset + i) % total);
+            if (!seenIds.contains(cid)) {
+                orderedIds.add(cid);
+            }
+        }
+        if (orderedIds.isEmpty()) {
+            return results;
+        }
+
+        // Batch-load candidates (bounded to at most 4x target to inspect photos without full-table hydration)
+        List<Integer> inspectIds = orderedIds.subList(0, Math.min(orderedIds.size(), target * 4));
+        Map<Integer, UserProfile> byId = userProfileRepository.findAllById(inspectIds).stream()
+                .collect(Collectors.toMap(UserProfile::getId, Function.identity(), (a, b) -> a));
+
+        List<FeaturedStoryDTO> withPhotos = new ArrayList<>();
+        List<FeaturedStoryDTO> withoutPhotos = new ArrayList<>();
+        int nextSort = 1000;
+
+        for (Integer cid : inspectIds) {
+            UserProfile profile = byId.get(cid);
+            if (profile == null || blank(profile.getName())) {
+                continue;
+            }
+            String photoKey = primaryPhotoFileName(profile.getId());
+            FeaturedStoryDTO dto = toFallbackDto(profile, photoKey, nextSort++);
+            if (photoKey != null) {
+                withPhotos.add(dto);
+                if (withPhotos.size() >= remaining) {
+                    break;
+                }
+            } else if (withoutPhotos.size() < remaining) {
+                withoutPhotos.add(dto);
+            }
+        }
+
+        for (FeaturedStoryDTO dto : withPhotos) {
+            if (results.size() >= target) break;
+            if (seenIds.add(dto.getUserProfileId())) results.add(dto);
+        }
+        for (FeaturedStoryDTO dto : withoutPhotos) {
+            if (results.size() >= target) break;
+            if (seenIds.add(dto.getUserProfileId())) results.add(dto);
+        }
+
+        return results;
     }
 
     /**
@@ -128,14 +225,11 @@ public class AdminFeaturedStoryService {
 
         userProfileRepository.findById(story.getUserProfileId()).ifPresent(profile -> {
             dto.setName(profile.getName());
+            dto.setGender(profile.getGender());
 
-            List<AttachmentDao> attachments = attachmentRepository.findByUserId(profile.getId());
-            if (attachments != null && !attachments.isEmpty()) {
-                AttachmentDao primary = attachments.stream()
-                        .filter(a -> a.getIsPrimary() != null && a.getIsPrimary())
-                        .findFirst()
-                        .orElse(attachments.get(0));
-                dto.setProfileImage(s3Service.generatePresignedUrl(primary.getName()));
+            String photoKey = primaryPhotoFileName(profile.getId());
+            if (photoKey != null) {
+                dto.setProfileImage(s3Service.generatePresignedUrl(photoKey));
             }
         });
 
@@ -155,16 +249,7 @@ public class AdminFeaturedStoryService {
             return null;
         }
 
-        String primaryPhotoFileName = null;
-        List<AttachmentDao> attachments = attachmentRepository.findByUserId(profile.getId());
-        if (attachments != null && !attachments.isEmpty()) {
-            AttachmentDao primary = attachments.stream()
-                    .filter(a -> a.getIsPrimary() != null && a.getIsPrimary())
-                    .findFirst()
-                    .orElse(attachments.get(0));
-            primaryPhotoFileName = primary.getName();
-        }
-
+        String primaryPhotoFileName = primaryPhotoFileName(profile.getId());
         long viewsCount = viewsRepository.countByIdProfileId(profile.getId());
         long connectsCount = profileLikeRepository.countByIdLikedProfileId(profile.getId());
 
@@ -175,6 +260,7 @@ public class AdminFeaturedStoryService {
                 .note(story.getNote())
                 .displayId(commonUtils.convertToJMFormat(profile.getId()))
                 .name(profile.getName())
+                .gender(profile.getGender())
                 .photoFileName(primaryPhotoFileName)
                 .viewsCount(viewsCount)
                 .connectsCount(connectsCount)
@@ -189,6 +275,7 @@ public class AdminFeaturedStoryService {
         dto.setNote(cached.getNote());
         dto.setDisplayId(cached.getDisplayId());
         dto.setName(cached.getName());
+        dto.setGender(cached.getGender());
         dto.setViewsCount(cached.getViewsCount());
         dto.setConnectsCount(cached.getConnectsCount());
 
@@ -197,5 +284,35 @@ public class AdminFeaturedStoryService {
         }
 
         return dto;
+    }
+
+    private FeaturedStoryDTO toFallbackDto(UserProfile profile, String photoKey, int sortOrder) {
+        FeaturedStoryDTO dto = new FeaturedStoryDTO();
+        dto.setId(profile.getId());
+        dto.setUserProfileId(profile.getId());
+        dto.setDisplayId(commonUtils.convertToJMFormat(profile.getId()));
+        dto.setName(profile.getName());
+        dto.setGender(profile.getGender());
+        dto.setSortOrder(sortOrder);
+        if (photoKey != null && !photoKey.isBlank()) {
+            dto.setProfileImage(s3Service.generatePresignedUrl(photoKey));
+        }
+        return dto;
+    }
+
+    private String primaryPhotoFileName(Integer userId) {
+        List<AttachmentDao> attachments = attachmentRepository.findByUserId(userId);
+        if (attachments == null || attachments.isEmpty()) {
+            return null;
+        }
+        AttachmentDao primary = attachments.stream()
+                .filter(a -> a.getIsPrimary() != null && a.getIsPrimary())
+                .findFirst()
+                .orElse(attachments.get(0));
+        return primary.getName();
+    }
+
+    private static boolean blank(String s) {
+        return s == null || s.trim().isEmpty();
     }
 }

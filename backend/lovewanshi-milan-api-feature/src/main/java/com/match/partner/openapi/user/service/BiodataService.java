@@ -43,6 +43,8 @@ public class BiodataService {
 
     private static final DateTimeFormatter LONG_DATE = DateTimeFormatter.ofPattern("d MMMM yyyy");
     private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter.ofPattern("d MMM yyyy");
+    private static final String PLAY_STORE_URL =
+            "https://play.google.com/store/apps/details?id=com.lovewanshi.jeevanmilansathi";
 
     /**
      * Ashtakoota attribute tables, indexed exactly as the kundali_match Lambda
@@ -329,6 +331,15 @@ public class BiodataService {
         return "<div class=\"footer\">❖ " + esc(wanted) + " ❖</div>"
                 + "<div class=\"footer-id\">Profile ID: "
                 + esc(commonUtils.convertToJMFormat(p.getId()).replaceFirst("^JM", "GM"))
+                + "</div>"
+                + "<div class=\"footer-app\">"
+                + "<div class=\"footer-app-cta\">"
+                + "<b>Lodha Parinay App</b> &bull; Download App from Google Play Store &nbsp;|&nbsp; "
+                + "गूगल प्ले स्टोर से <b>लोधा परिणय ऐप</b> डाउनलोड करें"
+                + "</div>"
+                + "<div class=\"footer-app-link\">"
+                + "<a href=\"" + PLAY_STORE_URL + "\">" + PLAY_STORE_URL + "</a>"
+                + "</div>"
                 + "</div>";
     }
 
@@ -689,7 +700,7 @@ public class BiodataService {
                 + "*{box-sizing:border-box}"
                 + "body{margin:0;background:#e9e2d4;font-family:Georgia,'Times New Roman',serif;color:#2b2118;"
                 + "-webkit-print-color-adjust:exact;print-color-adjust:exact}"
-                + ".sheet{position:relative;width:210mm;height:297mm;margin:0 auto;padding:9mm 11mm 7mm;"
+                + ".sheet{position:relative;width:210mm;height:297mm;margin:0 auto;padding:8mm 11mm 5.5mm;"
                 + "background:linear-gradient(#fffdf6,#fdf6e6);border:3px double #C9A227;overflow:hidden;"
                 + "display:flex;flex-direction:column}"
                 // A box exactly as tall as the page it prints on does not fit:
@@ -711,7 +722,7 @@ public class BiodataService {
 
                 + ".invoke{text-align:center;color:#8B1A1A;font-size:9.5pt;letter-spacing:.5px;margin-bottom:1mm}"
 
-                + ".masthead{display:flex;gap:4mm;align-items:flex-start;margin-bottom:4mm}"
+                + ".masthead{display:flex;gap:4mm;align-items:flex-start;margin-bottom:3mm}"
                 + ".masthead-mid{flex:1;min-width:0;text-align:center}"
                 + ".ganesh{display:flex;justify-content:center;margin-bottom:1mm}"
                 + ".ganesh svg{width:13mm;height:14mm}"
@@ -757,7 +768,7 @@ public class BiodataService {
                 // Sits clear of the family table above it rather than butting
                 // straight up against the last row - the right column is the
                 // shorter of the two, so the gap costs no page height.
-                + ".about{margin-top:7mm;border:1px solid #C9A227;background:#fffdf4;padding:2.4mm 3.5mm 3mm}"
+                + ".about{margin-top:5.5mm;border:1px solid #C9A227;background:#fffdf4;padding:2.2mm 3.5mm 2.6mm}"
                 + ".about-title{display:flex;align-items:center;justify-content:center;gap:2.5mm;"
                 + "color:#7B1113;font-size:9.5pt;font-weight:700;margin-bottom:1.6mm}"
                 + ".about-orn{color:#C9A227;font-size:7pt;line-height:1}"
@@ -765,7 +776,7 @@ public class BiodataService {
                 + ".about p{margin:0;font-size:8.6pt;line-height:1.5;text-align:justify;"
                 + "hyphens:auto;overflow-wrap:break-word}"
 
-                + ".band-wrap{display:flex;align-items:center;gap:3mm;margin:4mm 0 3mm}"
+                + ".band-wrap{display:flex;align-items:center;gap:3mm;margin:3.2mm 0 2.4mm}"
                 + ".band-rule{flex:1;height:1px;background:#C9A227}"
                 + ".kundali-band{background:#7B1113;color:#fff;letter-spacing:2px;font-size:10pt;"
                 + "font-weight:700;padding:1.5mm 7mm;border-radius:1.5mm}"
@@ -793,9 +804,14 @@ public class BiodataService {
                 // auto top margin pins the footer to the bottom of the sheet
                 // however much content sits above it, so a sparse profile does
                 // not leave the closing line floating in the middle.
-                + ".footer{margin-top:auto;padding-top:2.5mm;border-top:1px solid #e3d7b8;text-align:center;"
-                + "color:#7B1113;font-size:9pt;line-height:1.45}"
-                + ".footer-id{text-align:center;color:#a2957f;font-size:7.5pt;margin-top:1mm}"
+                + ".footer{margin-top:auto;padding-top:2mm;border-top:1px solid #e3d7b8;text-align:center;"
+                + "color:#7B1113;font-size:9pt;line-height:1.4}"
+                + ".footer-id{text-align:center;color:#a2957f;font-size:7.5pt;margin-top:.8mm}"
+                + ".footer-app{margin:1.2mm auto 0;max-width:152mm;padding:1.2mm 3mm;"
+                + "background:#fffdf4;border:1px solid #C9A227;border-radius:1.5mm;text-align:center}"
+                + ".footer-app-cta{color:#7B1113;font-size:7.4pt;line-height:1.35}"
+                + ".footer-app-link{font-size:6.8pt;line-height:1.3;margin-top:.3mm}"
+                + ".footer-app-link a{color:#8B1A1A;text-decoration:underline}"
                 + "</style>";
     }
 }

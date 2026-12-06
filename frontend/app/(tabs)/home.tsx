@@ -251,7 +251,7 @@ export default function HomeScreen() {
         .getStories(12)
         .then((res) => {
           const list = Array.isArray(res.data) ? res.data : [];
-          setStories(list.length ? list : fallback);
+          setStories(list.length >= 10 ? list : [...list, ...fallback]);
         })
         .catch(() => setStories(fallback)),
 

@@ -25,6 +25,7 @@ public class CachedFeaturedStory implements Serializable {
     private Integer userProfileId;
     private String displayId;
     private String name;
+    private String gender;
     private String photoFileName;
     private Integer sortOrder;
     private String note;

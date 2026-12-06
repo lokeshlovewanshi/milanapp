@@ -78,8 +78,25 @@ export default function TopStories({
     );
   };
 
-  const rawList = profiles.length > 0 ? profiles : fallbackProfiles;
-  const displayList = rawList.filter((p) => !isMe(p));
+  const canonicalId = (p: Profile): string => {
+    const raw = (p as any)?.userProfileId ?? (p as any)?.displayId ?? profileId(p);
+    if (raw == null) return '';
+    const str = String(raw).trim().toUpperCase();
+    return str.startsWith('JM') ? str.replace(/^JM0*/, '') : str;
+  };
+
+  // Curated featured stories come first, followed by fallbackProfiles so even
+  // a single active featured story does not starve the rail below 10+ members.
+  const displayList: Profile[] = [];
+  const seenIds = new Set<string>();
+  for (const candidate of [...profiles, ...fallbackProfiles]) {
+    if (isMe(candidate)) continue;
+    const key = canonicalId(candidate);
+    if (!key || seenIds.has(key)) continue;
+    seenIds.add(key);
+    displayList.push(candidate);
+  }
+
 
   return (
     <View style={styles.wrap}>

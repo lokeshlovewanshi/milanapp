@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { profileAPI } from '../utils/api';
 import { useGuardedRouter } from '../utils/useGuardedRouter';
-import { HOME, WIZARD } from '../utils/afterAuth';
+import { WIZARD } from '../utils/afterAuth';
 import FormScroll from '../components/FormScroll';
 import SectionForm from '../components/SectionForm';
 import Loader from '../components/Loader';
@@ -123,13 +123,7 @@ export default function MobileNumberScreen() {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <View style={styles.topBar}>
-        {/* A word, not an X - the wizard's own reasoning: right after signing
-            up, a close button reads as "discard this account". */}
-        <TouchableOpacity hitSlop={12} onPress={() => router.replace(HOME)} accessibilityLabel="Skip for now">
-          <Text style={styles.skip}>Skip</Text>
-        </TouchableOpacity>
-      </View>
+      <View style={styles.topBar} />
 
       <FormScroll contentContainerStyle={styles.scroll}>
         <Text style={styles.title}>{MOBILE_SPEC.title}</Text>
@@ -169,7 +163,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
   },
-  skip: { fontSize: font.title, color: colors.brand, fontWeight: '600' },
   scroll: { paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xl },
   title: { fontSize: 26, fontWeight: 'bold', color: colors.heading, marginBottom: 4 },
   subtitle: { fontSize: font.label, color: colors.fieldLabel, marginBottom: spacing.sm },

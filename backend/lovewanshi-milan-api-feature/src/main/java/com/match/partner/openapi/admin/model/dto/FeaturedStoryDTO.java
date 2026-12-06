@@ -8,6 +8,7 @@ public class FeaturedStoryDTO {
     private Integer userProfileId;
     private String displayId;
     private String name;
+    private String gender;
     private String profileImage;
     private Integer sortOrder;
     private String note;

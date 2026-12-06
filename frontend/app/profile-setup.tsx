@@ -218,11 +218,9 @@ export default function ProfileSetupScreen() {
             <Ionicons name="arrow-back" size={26} color={colors.heading} />
           </TouchableOpacity>
         ) : isFirstRun ? (
-          // A word, not an X. Right after signing up, a close button reads as
-          // "discard this account" - Skip says what actually happens.
-          <TouchableOpacity hitSlop={12} onPress={exit} accessibilityLabel="Skip for now">
-            <Text style={styles.skip}>Skip</Text>
-          </TouchableOpacity>
+          // Account creation requires completing Basic details; keep an empty
+          // left slot so the step counter stays right-aligned.
+          <View />
         ) : (
           <TouchableOpacity hitSlop={12} onPress={exit} accessibilityLabel="Close">
             <Ionicons name="close" size={26} color={colors.heading} />
@@ -323,7 +321,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   stepCount: { fontSize: font.body, color: colors.fieldLabel, fontWeight: '600' },
-  skip: { fontSize: font.title, color: colors.brand, fontWeight: '600' },
   track: {
     height: 3,
     backgroundColor: colors.hairline,
