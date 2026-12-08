@@ -1,6 +1,7 @@
 package com.match.partner.openapi.admin.controller;
 
 import com.match.partner.openapi.admin.model.dto.AdminCreateProfileDTO;
+import com.match.partner.openapi.admin.model.dto.AdminProfileConnectionsDTO;
 import com.match.partner.openapi.admin.model.dto.AdminProfileDetailDTO;
 import com.match.partner.openapi.admin.model.dto.AdminProfileSummaryDTO;
 import com.match.partner.openapi.admin.service.AdminProfileService;
@@ -53,6 +54,12 @@ public class AdminProfileController {
     @GetMapping("/{id}")
     public AdminProfileDetailDTO find(@PathVariable int id) {
         return adminProfileService.find(id);
+    }
+
+    /** Accepted friends (both directions), pending/rejected requests, and shortlists for this profile. */
+    @GetMapping("/{id}/connections")
+    public AdminProfileConnectionsDTO connections(@PathVariable int id) {
+        return adminProfileService.connections(id);
     }
 
     /** Creates a new user profile on behalf of a member. */

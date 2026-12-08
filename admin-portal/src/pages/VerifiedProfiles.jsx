@@ -737,6 +737,26 @@ export default function VerifiedProfiles() {
                         </button>
 
                         <Link
+                          to={`/profiles/${p.id}?tab=friends`}
+                          title="View user's connected friends and requests"
+                          style={{
+                            background: "#EFF6FF",
+                            color: "#1D4ED8",
+                            border: "1px solid #BFDBFE",
+                            borderRadius: "6px",
+                            padding: "0.38rem 0.6rem",
+                            fontWeight: "600",
+                            fontSize: "0.82rem",
+                            textDecoration: "none",
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: "0.2rem",
+                          }}
+                        >
+                          <span>👥</span> Friends
+                        </Link>
+
+                        <Link
                           to={`/profiles/${p.id}`}
                           title="View complete profile details"
                           style={{
@@ -925,6 +945,25 @@ export default function VerifiedProfiles() {
                   >
                     <span>✏️</span> Edit Profile
                   </button>
+                  <Link
+                    to={`/profiles/${p.id}?tab=friends`}
+                    title="View user's connected friends and requests"
+                    style={{
+                      background: "#EFF6FF",
+                      color: "#1D4ED8",
+                      border: "1px solid #BFDBFE",
+                      borderRadius: "6px",
+                      padding: "0.45rem 0.65rem",
+                      fontSize: "0.82rem",
+                      textDecoration: "none",
+                      fontWeight: 600,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    👥
+                  </Link>
                   <Link
                     to={`/profiles/${p.id}`}
                     style={{

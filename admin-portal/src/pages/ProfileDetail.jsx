@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Link,
   useNavigate,
@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 import { api } from "../api";
 import ContactMessageModal from "../components/ContactMessageModal";
+import ProfileConnectionsSection from "../components/ProfileConnectionsSection";
 import {
   GENDER_OPTIONS,
   HEIGHT_OPTIONS,
@@ -345,20 +346,50 @@ export default function ProfileDetail() {
   const [notifLink, setNotifLink] = useState("/browse");
   const [sendingNotif, setSendingNotif] = useState(false);
 
+  // Friends & Connections State
+  const [connections, setConnections] = useState(null);
+  const [connectionsLoading, setConnectionsLoading] = useState(true);
+  const [connectionsError, setConnectionsError] = useState("");
+
   const [searchParams] = useSearchParams();
 
-  function loadProfile() {
+  const loadConnections = useCallback(() => {
+    setConnectionsLoading(true);
+    setConnectionsError("");
+    api
+      .getProfileConnections(id)
+      .then(setConnections)
+      .catch((err) =>
+        setConnectionsError(
+          err?.message || "Could not load friends and connections",
+        ),
+      )
+      .finally(() => setConnectionsLoading(false));
+  }, [id]);
+
+  const loadProfile = useCallback(() => {
     setLoading(true);
     api
       .getProfile(id)
       .then(setProfile)
       .catch(() => setError("Could not load this profile"))
       .finally(() => setLoading(false));
-  }
+  }, [id]);
 
   useEffect(() => {
     loadProfile();
-  }, [id]);
+    loadConnections();
+  }, [loadProfile, loadConnections]);
+
+  useEffect(() => {
+    if (!loading && profile && searchParams.get("tab") === "friends") {
+      setTimeout(() => {
+        document
+          .getElementById("friends-section")
+          ?.scrollIntoView({ behavior: "smooth" });
+      }, 100);
+    }
+  }, [loading, profile, searchParams]);
 
   useEffect(() => {
     if (profile && searchParams.get("edit") === "true") {
@@ -884,6 +915,28 @@ export default function ProfileDetail() {
             {profile.blocked && (
               <span className="badge badge-blocked">Blocked</span>
             )}
+            <button
+              type="button"
+              className="secondary small"
+              onClick={() =>
+                document
+                  .getElementById("friends-section")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+              title="Jump to Friends & Connections"
+              style={{
+                borderRadius: "999px",
+                padding: "0.2rem 0.65rem",
+                fontSize: "0.78rem",
+                fontWeight: 600,
+              }}
+            >
+              👥 Friends (
+              {connectionsLoading
+                ? "..."
+                : connections?.friends?.length ?? 0}
+              )
+            </button>
           </div>
         </div>
 
@@ -1299,6 +1352,16 @@ export default function ProfileDetail() {
           )}
         </div>
       </div>
+
+      {!editing && (
+        <ProfileConnectionsSection
+          profileId={id}
+          connections={connections}
+          loading={connectionsLoading}
+          error={connectionsError}
+          onRetry={loadConnections}
+        />
+      )}
 
       {/* Direct Push Notification Modal */}
       {showNotifModal && (

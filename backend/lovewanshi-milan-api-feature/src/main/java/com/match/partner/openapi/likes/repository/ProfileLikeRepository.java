@@ -58,4 +58,26 @@ public interface ProfileLikeRepository extends JpaRepository<ProfileLike, Profil
     long countByIdLikerId(int likerId);
 
     void deleteByIdLikerIdAndIdLikedProfileId(int likerId, int likedProfileId);
+
+    /** Admin view of outgoing connection requests/accepted friends, excluding soft-deleted targets. */
+    @Query("""
+            SELECT pl FROM ProfileLike pl
+            JOIN FETCH pl.liker
+            JOIN FETCH pl.likedProfile
+            WHERE pl.id.likerId = :userId
+              AND pl.likedProfile.deletedAt IS NULL
+            ORDER BY pl.likedAt DESC
+            """)
+    List<ProfileLike> findAllSentForAdmin(@Param("userId") int userId);
+
+    /** Admin view of incoming connection requests/accepted friends, excluding soft-deleted senders. */
+    @Query("""
+            SELECT pl FROM ProfileLike pl
+            JOIN FETCH pl.liker
+            JOIN FETCH pl.likedProfile
+            WHERE pl.id.likedProfileId = :userId
+              AND pl.liker.deletedAt IS NULL
+            ORDER BY pl.likedAt DESC
+            """)
+    List<ProfileLike> findAllReceivedForAdmin(@Param("userId") int userId);
 }

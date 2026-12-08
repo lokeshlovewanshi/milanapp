@@ -59,6 +59,8 @@ export const api = {
 
   getProfile: (id) => request(`/api/v1/admin/profiles/${id}`),
 
+  getProfileConnections: (id) => request(`/api/v1/admin/profiles/${id}/connections`),
+
   updateProfile: (id, fields) =>
     request(`/api/v1/admin/profiles/${id}`, {
       method: "PATCH",

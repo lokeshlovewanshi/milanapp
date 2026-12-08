@@ -3,12 +3,17 @@ package com.match.partner.openapi.admin.service;
 import com.match.partner.common.configuration.ClientException;
 import com.match.partner.common.configuration.CacheConfiguration;
 import com.match.partner.openapi.admin.model.dto.AdminCreateProfileDTO;
+import com.match.partner.openapi.admin.model.dto.AdminProfileConnectionsDTO;
 import com.match.partner.openapi.admin.model.dto.AdminProfileDetailDTO;
 import com.match.partner.openapi.admin.model.dto.AdminProfileSummaryDTO;
 import com.match.partner.openapi.attachment.model.entity.dao.AttachmentDao;
 import com.match.partner.openapi.attachment.repository.AttachmentRepository;
 import com.match.partner.common.Utils.CommonUtils;
 import com.match.partner.common.service.S3ServiceInterface;
+import com.match.partner.openapi.likes.model.ProfileLike;
+import com.match.partner.openapi.likes.repository.ProfileLikeRepository;
+import com.match.partner.openapi.shortlist.model.dao.Shortlist;
+import com.match.partner.openapi.shortlist.repository.ShortlistRepository;
 import com.match.partner.openapi.user.model.dao.Status;
 import com.match.partner.openapi.user.model.dao.UserProfile;
 import com.match.partner.openapi.user.model.dto.UserProfileDTO;
@@ -32,8 +37,16 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -55,6 +68,8 @@ public class AdminProfileService {
     private final NotificationServiceInterface notificationService;
     private final PasswordEncoder passwordEncoder;
     private final BillingService billingService;
+    private final ProfileLikeRepository profileLikeRepository;
+    private final ShortlistRepository shortlistRepository;
 
     public Page<AdminProfileSummaryDTO> unverified(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
@@ -104,6 +119,137 @@ public class AdminProfileService {
                 .filter(p -> p.getDeletedAt() == null)
                 .orElseThrow(() -> new ClientException(HttpStatus.NOT_FOUND, "No profile with that id"));
         return toDetail(profile);
+    }
+
+    /** Returns accepted friends (both directions), pending/rejected requests, and shortlists for a user. */
+    public AdminProfileConnectionsDTO connections(int id) {
+        userProfileRepository.findById(id)
+                .filter(p -> p.getDeletedAt() == null)
+                .orElseThrow(() -> new ClientException(HttpStatus.NOT_FOUND, "No profile with that id"));
+
+        List<ProfileLike> sent = profileLikeRepository.findAllSentForAdmin(id);
+        List<ProfileLike> received = profileLikeRepository.findAllReceivedForAdmin(id);
+        List<Shortlist> shortlists = shortlistRepository.findAllForAdmin(id);
+
+        Set<Integer> counterpartIds = new HashSet<>();
+        for (ProfileLike pl : sent) {
+            if (pl.getLikedProfile() != null && pl.getLikedProfile().getId() != null) {
+                counterpartIds.add(pl.getLikedProfile().getId());
+            }
+        }
+        for (ProfileLike pl : received) {
+            if (pl.getLiker() != null && pl.getLiker().getId() != null) {
+                counterpartIds.add(pl.getLiker().getId());
+            }
+        }
+        for (Shortlist s : shortlists) {
+            if (s.getShortlistedProfile() != null && s.getShortlistedProfile().getId() != null) {
+                counterpartIds.add(s.getShortlistedProfile().getId());
+            }
+        }
+
+        Map<Integer, String> photoUrls = primaryPhotoUrlsFor(counterpartIds);
+        Map<Integer, AdminProfileConnectionsDTO.ConnectionEntry> friendsByUser = new LinkedHashMap<>();
+        List<AdminProfileConnectionsDTO.ConnectionEntry> rawFriends = new ArrayList<>();
+        List<AdminProfileConnectionsDTO.ConnectionEntry> sentRequests = new ArrayList<>();
+        List<AdminProfileConnectionsDTO.ConnectionEntry> receivedRequests = new ArrayList<>();
+        List<AdminProfileConnectionsDTO.ConnectionEntry> shortlisted = new ArrayList<>();
+
+        for (ProfileLike pl : sent) {
+            UserProfile other = pl.getLikedProfile();
+            if (other == null) continue;
+            String statusValue = pl.getStatus() != null ? pl.getStatus().getValue() : "pending";
+            AdminProfileConnectionsDTO.ConnectionEntry entry =
+                    toConnectionEntry(other, photoUrls, "SENT", statusValue, pl.getLikedAt());
+            if (pl.getStatus() == com.match.partner.openapi.likes.model.Status.ACCEPTED) {
+                rawFriends.add(entry);
+            } else {
+                sentRequests.add(entry);
+            }
+        }
+
+        for (ProfileLike pl : received) {
+            UserProfile other = pl.getLiker();
+            if (other == null) continue;
+            String statusValue = pl.getStatus() != null ? pl.getStatus().getValue() : "pending";
+            AdminProfileConnectionsDTO.ConnectionEntry entry =
+                    toConnectionEntry(other, photoUrls, "RECEIVED", statusValue, pl.getLikedAt());
+            if (pl.getStatus() == com.match.partner.openapi.likes.model.Status.ACCEPTED) {
+                rawFriends.add(entry);
+            } else {
+                receivedRequests.add(entry);
+            }
+        }
+
+        rawFriends.sort(Comparator.comparing(
+                AdminProfileConnectionsDTO.ConnectionEntry::getAt,
+                Comparator.nullsLast(Comparator.reverseOrder())
+        ));
+        for (AdminProfileConnectionsDTO.ConnectionEntry entry : rawFriends) {
+            friendsByUser.putIfAbsent(entry.getId(), entry);
+        }
+
+        for (Shortlist s : shortlists) {
+            UserProfile other = s.getShortlistedProfile();
+            if (other == null) continue;
+            shortlisted.add(toConnectionEntry(other, photoUrls, "SHORTLISTED", "shortlisted", s.getShortlistedAt()));
+        }
+
+        AdminProfileConnectionsDTO dto = new AdminProfileConnectionsDTO();
+        dto.setProfileId(id);
+        dto.setFriends(new ArrayList<>(friendsByUser.values()));
+        dto.setReceivedRequests(receivedRequests);
+        dto.setSentRequests(sentRequests);
+        dto.setShortlisted(shortlisted);
+        return dto;
+    }
+
+    private Map<Integer, String> primaryPhotoUrlsFor(Collection<Integer> userIds) {
+        Map<Integer, String> result = new HashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return result;
+        }
+        List<AttachmentDao> attachments = attachmentRepository.findByUserIdIn(userIds);
+        if (attachments == null || attachments.isEmpty()) {
+            return result;
+        }
+        Map<Integer, AttachmentDao> bestByUser = new HashMap<>();
+        for (AttachmentDao a : attachments) {
+            if (a.getUserId() == null || a.getName() == null || a.getName().isBlank()) continue;
+            AttachmentDao current = bestByUser.get(a.getUserId());
+            if (current == null || (!Boolean.TRUE.equals(current.getIsPrimary()) && Boolean.TRUE.equals(a.getIsPrimary()))) {
+                bestByUser.put(a.getUserId(), a);
+            }
+        }
+        for (Map.Entry<Integer, AttachmentDao> entry : bestByUser.entrySet()) {
+            result.put(entry.getKey(), s3Service.generatePresignedThumbnailUrl(entry.getValue().getName()));
+        }
+        return result;
+    }
+
+    private AdminProfileConnectionsDTO.ConnectionEntry toConnectionEntry(
+            UserProfile other,
+            Map<Integer, String> photoUrls,
+            String direction,
+            String status,
+            LocalDateTime at
+    ) {
+        AdminProfileConnectionsDTO.ConnectionEntry entry = new AdminProfileConnectionsDTO.ConnectionEntry();
+        entry.setId(other.getId());
+        entry.setDisplayId(commonUtils.convertToJMFormat(other.getId()));
+        entry.setName(other.getName());
+        entry.setGender(other.getGender());
+        entry.setCity(other.getCity());
+        entry.setState(other.getState());
+        entry.setMobileNo(other.getMobileNumber());
+        entry.setProfileImage(photoUrls.get(other.getId()));
+        entry.setVerified(Boolean.TRUE.equals(other.getVerified()));
+        entry.setHidden(Boolean.TRUE.equals(other.getHidden()));
+        entry.setBlocked(Boolean.TRUE.equals(other.getBlocked()));
+        entry.setDirection(direction);
+        entry.setStatus(status);
+        entry.setAt(at);
+        return entry;
     }
 
     public AdminProfileSummaryDTO verify(int id) {

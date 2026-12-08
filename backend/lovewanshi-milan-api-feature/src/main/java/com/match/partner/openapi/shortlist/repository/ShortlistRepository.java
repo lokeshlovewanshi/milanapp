@@ -33,4 +33,14 @@ public interface ShortlistRepository extends JpaRepository<Shortlist, ShortlistI
             ORDER BY s.shortlistedAt DESC
             """)
     List<Shortlist> findByProfileIdOrderByShortlistedAtDesc(@Param("profileId") Integer profileId);
+
+    /** Admin view of profiles shortlisted by this member, excluding soft-deleted targets. */
+    @Query("""
+            SELECT s FROM Shortlist s
+            JOIN FETCH s.shortlistedProfile
+            WHERE s.id.profileId = :profileId
+              AND s.shortlistedProfile.deletedAt IS NULL
+            ORDER BY s.shortlistedAt DESC
+            """)
+    List<Shortlist> findAllForAdmin(@Param("profileId") Integer profileId);
 }
