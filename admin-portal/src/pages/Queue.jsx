@@ -4,18 +4,8 @@ import { api } from "../api";
 import AccountStatus from "../components/AccountStatus";
 import ContactMessageModal from "../components/ContactMessageModal";
 import EditProfileModal from "../components/EditProfileModal";
-
-function timeAgo(dateString) {
-  if (!dateString) return "-";
-  const diff = Date.now() - new Date(dateString).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  return `${days}d ago`;
-}
+import LastLoginInfo from "../components/LastLoginInfo";
+import { formatRelativeTime } from "../formatters";
 
 export default function Queue() {
   const [page, setPage] = useState(0);
@@ -281,6 +271,7 @@ export default function Queue() {
                 <th style={{ padding: "0.75rem 1rem", fontWeight: "600", fontSize: "0.85rem", color: "#374151" }}>Mobile No</th>
                 <th style={{ padding: "0.75rem 1rem", fontWeight: "600", fontSize: "0.85rem", color: "#374151" }}>Is Photo</th>
                 <th style={{ padding: "0.75rem 1rem", fontWeight: "600", fontSize: "0.85rem", color: "#374151" }}>Registered</th>
+                <th style={{ padding: "0.75rem 1rem", fontWeight: "600", fontSize: "0.85rem", color: "#374151" }}>Last Login</th>
                 <th style={{ padding: "0.75rem 1rem", fontWeight: "600", fontSize: "0.85rem", color: "#374151", textAlign: "center" }}>Reach / Contact</th>
                 <th style={{ padding: "0.75rem 1rem", fontWeight: "600", fontSize: "0.85rem", color: "#374151", textAlign: "center" }}>Actions</th>
               </tr>
@@ -384,7 +375,12 @@ export default function Queue() {
 
                     {/* Registered */}
                     <td style={{ padding: "0.85rem 1rem", whiteSpace: "nowrap", color: "#4B5563", fontSize: "0.85rem" }}>
-                      {timeAgo(p.createdAt)}
+                      {formatRelativeTime(p.createdAt)}
+                    </td>
+
+                    {/* Last Login */}
+                    <td style={{ padding: "0.85rem 1rem", whiteSpace: "nowrap" }}>
+                      <LastLoginInfo lastLogin={p.lastLogin} lastActive={p.lastActive} />
                     </td>
 
                     {/* Reach / Contact Options */}
@@ -558,7 +554,10 @@ export default function Queue() {
                   <div className="muted">{p.gender}</div>
                   <div className="muted small">Mobile: {p.mobileNo || "-"}</div>
                   <div className="muted small">Photo: {hasPhoto ? "✓ Yes" : "❌ No"}</div>
-                  <div className="muted small">{timeAgo(p.createdAt)}</div>
+                  <div className="muted small">Registered: {formatRelativeTime(p.createdAt)}</div>
+                  <div className="muted small">
+                    Last login: <LastLoginInfo lastLogin={p.lastLogin} lastActive={p.lastActive} inline />
+                  </div>
                 </div>
                 <div style={{ display: "flex", gap: "0.4rem", marginTop: "0.4rem" }}>
                   <button

@@ -36,6 +36,8 @@ public class AdminProfileDetailDTO {
     private List<String> photos;
     private List<AdminPhotoDTO> photoDetails;
     private LocalDateTime createdAt;
+    private LocalDateTime lastLogin;
+    private LocalDateTime lastActive;
     private Boolean verified;
     private Boolean blocked;
     private Boolean emailVerified;

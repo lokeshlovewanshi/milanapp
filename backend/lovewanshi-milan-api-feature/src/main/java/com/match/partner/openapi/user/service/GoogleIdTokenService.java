@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -95,6 +96,7 @@ public class GoogleIdTokenService {
         user.setHidden(false);
         user.setVerified(false);
         user.setStatus(Status.PENDING);
+        stampLogin(user);
         return userProfileRepository.save(user);
     }
 
@@ -155,11 +157,13 @@ public class GoogleIdTokenService {
     private UserProfile findOrCreateUser(String email, String name) {
         Optional<UserProfile> existing = userProfileRepository.findByEmail(email);
         if (existing.isPresent()) {
-            if (existing.get().getDeletedAt() != null || Boolean.TRUE.equals(existing.get().getBlocked())) {
+            UserProfile user = existing.get();
+            if (user.getDeletedAt() != null || Boolean.TRUE.equals(user.getBlocked())) {
                 throw new ClientException(HttpStatus.GONE,
                         "This account is unavailable. You can request restoration.");
             }
-            return existing.get();
+            stampLogin(user);
+            return userProfileRepository.save(user);
         }
 
         UserProfile user = new UserProfile();
@@ -169,6 +173,7 @@ public class GoogleIdTokenService {
         user.setPasswordSet(false);
         user.setEmailVerified(true);
         user.setStatus(Status.PENDING);
+        stampLogin(user);
         UserProfile savedUser = userProfileRepository.save(user);
 
         // Auto-activate offer plan for newly registered Google user
@@ -204,6 +209,12 @@ public class GoogleIdTokenService {
         }
 
         return savedUser;
+    }
+
+    private void stampLogin(UserProfile user) {
+        LocalDateTime now = LocalDateTime.now();
+        user.setLastLogin(now);
+        user.setLastActive(now);
     }
 
     private String asString(Object value) {

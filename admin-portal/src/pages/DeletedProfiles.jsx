@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import AccountStatus from "../components/AccountStatus";
+import LastLoginInfo from "../components/LastLoginInfo";
 
 const formatDate = (value) => value ? new Date(value).toLocaleString("en-IN") : "-";
 
@@ -25,13 +26,14 @@ export default function DeletedProfiles() {
       {!loading && rows.length > 0 && (
         <div className="table-container">
           <table className="data-table">
-            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Account status</th><th>Deleted on</th></tr></thead>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Account status</th><th>Last Login</th><th>Deleted on</th></tr></thead>
             <tbody>{rows.map((p) => (
               <tr key={p.id}>
                 <td>{p.displayId || `GM${String(p.id).padStart(5, "0")}`}</td>
                 <td>{p.name || "(No name)"}</td>
                 <td>{p.email || "-"}</td>
                 <td><AccountStatus profile={p} /></td>
+                <td><LastLoginInfo lastLogin={p.lastLogin} lastActive={p.lastActive} /></td>
                 <td>{formatDate(p.deletedAt)}</td>
               </tr>
             ))}</tbody>

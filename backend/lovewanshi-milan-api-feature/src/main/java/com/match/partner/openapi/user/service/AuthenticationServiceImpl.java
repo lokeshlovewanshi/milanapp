@@ -19,6 +19,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 @Service
@@ -81,6 +82,7 @@ public class AuthenticationServiceImpl implements AuthenticationServiceInterface
         user.setMobileNumber(input.getMobileNo());
         user.setPassword(passwordEncoder.encode(input.getPassword()));
         user.setStatus(Status.PENDING);
+        stampLogin(user);
 
         if (input.getGender() != null && !input.getGender().isBlank()) {
             user.setGender(input.getGender().trim());
@@ -160,7 +162,8 @@ public class AuthenticationServiceImpl implements AuthenticationServiceInterface
                                 "This account is unavailable. You can request restoration.");
                     }
 
-                    return user;
+                    stampLogin(user);
+                    return userRepository.save(user);
                 })
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }
@@ -183,7 +186,14 @@ public class AuthenticationServiceImpl implements AuthenticationServiceInterface
         user.setHidden(false);
         user.setVerified(false);
         user.setStatus(Status.PENDING);
+        stampLogin(user);
         return userRepository.save(user);
+    }
+
+    private void stampLogin(UserProfile user) {
+        LocalDateTime now = LocalDateTime.now();
+        user.setLastLogin(now);
+        user.setLastActive(now);
     }
 
     public UserProfile getProfileDetails(String email) {

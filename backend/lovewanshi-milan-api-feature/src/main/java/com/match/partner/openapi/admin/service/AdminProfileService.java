@@ -354,6 +354,8 @@ public class AdminProfileService {
         dto.setEmail(profile.getEmail());
         dto.setMobileNo(profile.getMobileNumber());
         dto.setCreatedAt(profile.getCreatedAt());
+        dto.setLastLogin(profile.getLastLogin());
+        dto.setLastActive(profile.getLastActive());
         dto.setVerified(Boolean.TRUE.equals(profile.getVerified()));
         dto.setBlocked(Boolean.TRUE.equals(profile.getBlocked()));
         dto.setHidden(Boolean.TRUE.equals(profile.getHidden()));
@@ -391,6 +393,8 @@ public class AdminProfileService {
         dto.setEmail(profile.getEmail());
         dto.setMobileNo(profile.getMobileNumber());
         dto.setCreatedAt(profile.getCreatedAt());
+        dto.setLastLogin(profile.getLastLogin());
+        dto.setLastActive(profile.getLastActive());
         dto.setVerified(Boolean.TRUE.equals(profile.getVerified()));
         dto.setBlocked(Boolean.TRUE.equals(profile.getBlocked()));
         dto.setEmailVerified(profile.isEmailVerified());

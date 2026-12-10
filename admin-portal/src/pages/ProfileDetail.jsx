@@ -7,6 +7,7 @@ import {
 } from "react-router-dom";
 import { api } from "../api";
 import ContactMessageModal from "../components/ContactMessageModal";
+import LastLoginInfo from "../components/LastLoginInfo";
 import ProfileConnectionsSection from "../components/ProfileConnectionsSection";
 import {
   GENDER_OPTIONS,
@@ -33,7 +34,7 @@ import {
   useReference,
   useLocations,
 } from "../referenceData";
-import { formatCode } from "../formatters";
+import { formatCode, formatDateTime, formatRelativeTime } from "../formatters";
 
 function age(dob) {
   if (!dob) return null;
@@ -883,6 +884,14 @@ export default function ProfileDetail() {
             <div className="muted" style={{ fontSize: "0.95rem" }}>
               ID: <strong>{profile.displayId}</strong> (Raw ID: {profile.id})
             </div>
+            <div className="muted small" style={{ marginTop: "0.25rem" }}>
+              Last Login:{" "}
+              <LastLoginInfo
+                lastLogin={profile.lastLogin}
+                lastActive={profile.lastActive}
+                inline
+              />
+            </div>
           </div>
           <div
             style={{
@@ -997,6 +1006,24 @@ export default function ProfileDetail() {
                 </dd>
                 <dt>Disability</dt>
                 <dd>{formatCode("disability", profile.disability)}</dd>
+                <dt>Registered On</dt>
+                <dd>
+                  {profile.createdAt
+                    ? `${formatDateTime(profile.createdAt)} (${formatRelativeTime(profile.createdAt)})`
+                    : "-"}
+                </dd>
+                <dt>Last Login</dt>
+                <dd>
+                  {profile.lastLogin
+                    ? `${formatDateTime(profile.lastLogin)} (${formatRelativeTime(profile.lastLogin)})`
+                    : "Not recorded"}
+                </dd>
+                <dt>Last Active</dt>
+                <dd>
+                  {profile.lastActive
+                    ? `${formatDateTime(profile.lastActive)} (${formatRelativeTime(profile.lastActive)})`
+                    : "-"}
+                </dd>
               </dl>
             </div>
 

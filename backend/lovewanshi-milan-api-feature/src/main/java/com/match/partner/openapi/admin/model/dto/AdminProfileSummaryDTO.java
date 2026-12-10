@@ -18,6 +18,8 @@ public class AdminProfileSummaryDTO {
     private String mobileNo;
     private String profileImage;
     private LocalDateTime createdAt;
+    private LocalDateTime lastLogin;
+    private LocalDateTime lastActive;
     private Boolean verified;
     private Boolean blocked;
     private Boolean hidden;

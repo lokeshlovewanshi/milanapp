@@ -120,6 +120,9 @@ public class UserProfile implements UserDetails {
     private LocalDateTime occupationStartDate;
     private LocalDateTime lastActive;
 
+    @Column(name = "last_login")
+    private LocalDateTime lastLogin;
+
     /**
      * 0-100, maintained by ProfileCompletionCalculator.
      *

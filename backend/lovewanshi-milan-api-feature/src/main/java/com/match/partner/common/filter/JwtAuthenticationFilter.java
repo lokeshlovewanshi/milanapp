@@ -18,6 +18,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import java.io.IOException;
+import java.time.LocalDateTime;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -129,6 +130,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                     authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(authToken);
+                    if (userPresenceService.claimLastActivePersist(userEmail)) {
+                        try {
+                            userProfileRepository.touchLastActive(userEmail, LocalDateTime.now());
+                        } catch (Exception ignored) {
+                            // Presence persistence must never break an authenticated request.
+                        }
+                    }
                 }
             }
 
